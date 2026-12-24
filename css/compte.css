@@ -1,8 +1,6 @@
-/* ============================================
-   GNINOU_FOOD — Connexion, inscription, espace client, crédits
-   ============================================ */
+/* Le style de la connexion, de l'inscription, de l'espace client et des crédits */
 
-/* ---------- Connexion / inscription ---------- */
+/* connexion et inscription */
 .page-auth{ padding: 36px 0 10px; }
 .auth{
   display: grid;
@@ -82,7 +80,7 @@
   .auth-slogan{ bottom: 16px; }
 }
 
-/* ---------- Espace client ---------- */
+/* l'espace client */
 .page-compte{ padding: 36px 0 10px; }
 .compte-entete{
   display: flex;
@@ -172,7 +170,7 @@
 .zone-danger{ margin-top: 18px; border-color: #F5C2C2; }
 .zone-danger p{ margin: 0 0 12px; color: var(--texte-doux); }
 
-/* ---------- Crédits ---------- */
+/* les crédits */
 .page-credits{ padding: 36px 0 10px; }
 .titre-credits{ display: flex; gap: 12px; align-items: center; font-size: clamp(1.8rem, 4vw, 2.4rem); margin-bottom: 16px; }
 .titre-credits i{ color: var(--rouge); }

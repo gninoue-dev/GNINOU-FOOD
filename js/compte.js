@@ -1,7 +1,4 @@
-// ============================================
-// GNINOU_FOOD — Espace client (Outils_site/compte.html)
-// Onglets : #profil, #commandes, #favoris
-// ============================================
+// L'espace client. On peut ouvrir un onglet directement avec #profil, #commandes ou #favoris
 (function () {
   const compte = Compte.courant();
   if (!compte) {

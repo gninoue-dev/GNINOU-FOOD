@@ -1,9 +1,7 @@
-/* ============================================
-   GNINOU_FOOD — Styles communs à toutes les pages
-   Identité : rouge piment du logo + orange, blanc et vert du drapeau
-   ivoirien, motif inspiré du pagne wax, ambiance maquis.
-   Thème clair par défaut, thème sombre via [data-theme="sombre"].
-   ============================================ */
+/* Le style commun à toutes les pages.
+   J'ai pris le rouge piment du logo avec l'orange, le blanc et le vert du drapeau,
+   et un motif qui rappelle le pagne wax, pour retrouver l'ambiance d'un maquis.
+   Le site est clair au départ, le thème sombre s'active avec [data-theme="sombre"]. */
 @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap');
 
 :root{
@@ -15,7 +13,7 @@
   --vert: #009E60;
   --vert-fonce: #00754A;
   --encre: #1C1412;
-  /* motif wax (losanges et points), en SVG */
+  /* le motif wax, dessiné en SVG directement ici */
   --motif-wax: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M24 4 L44 24 L24 44 L4 24 Z' fill='none' stroke='%23F77F00' stroke-width='3' stroke-opacity='.18'/%3E%3Ccircle cx='24' cy='24' r='5' fill='%23009E60' fill-opacity='.16'/%3E%3Ccircle cx='0' cy='0' r='4' fill='%23D62828' fill-opacity='.14'/%3E%3Ccircle cx='48' cy='0' r='4' fill='%23D62828' fill-opacity='.14'/%3E%3Ccircle cx='0' cy='48' r='4' fill='%23D62828' fill-opacity='.14'/%3E%3Ccircle cx='48' cy='48' r='4' fill='%23D62828' fill-opacity='.14'/%3E%3C/svg%3E");
   --vert-pale: #E3F4E8;
 
@@ -106,9 +104,7 @@ h1, h2, h3, h4{ font-family: var(--police-titre); line-height: 1.2; margin: 0; }
   *, *::before, *::after{ animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
 }
 
-/* ============================================
-   BOUTONS
-   ============================================ */
+/* Les boutons */
 .bouton{
   display: inline-flex;
   align-items: center;
@@ -164,9 +160,7 @@ h1, h2, h3, h4{ font-family: var(--police-titre); line-height: 1.2; margin: 0; }
   font-weight: 700;
 }
 
-/* ============================================
-   EN-TÊTE
-   ============================================ */
+/* Le haut de page */
 .entete{
   position: sticky;
   top: 0;
@@ -269,7 +263,7 @@ h1, h2, h3, h4{ font-family: var(--police-titre); line-height: 1.2; margin: 0; }
   color: var(--couleur-categorie);
 }
 
-/* ---------- Recherche ---------- */
+/* la recherche */
 .recherche{ position: relative; flex: 1; max-width: 380px; margin-left: auto; }
 .recherche-icone{ position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--texte-doux); pointer-events: none; }
 .recherche input{
@@ -353,7 +347,7 @@ h1, h2, h3, h4{ font-family: var(--police-titre); line-height: 1.2; margin: 0; }
     padding: 20px;
     background: var(--fond);
     overflow-y: auto;
-    /* pas de translateX hors écran : cela élargirait la page sur mobile */
+    /* pas de translateX hors de l'écran ici, ça élargissait la page sur téléphone */
     opacity: 0;
     transform: translateY(-12px);
     visibility: hidden;
@@ -374,9 +368,7 @@ h1, h2, h3, h4{ font-family: var(--police-titre); line-height: 1.2; margin: 0; }
   .nav-principale{ top: 0; padding-top: 140px; }
 }
 
-/* ============================================
-   TITRES DE SECTION
-   ============================================ */
+/* Les titres de section */
 .section{ padding: clamp(56px, 8vw, 96px) 0; }
 .section-alt{ background: var(--fond-alt); }
 .titre-section{ text-align: center; margin-bottom: 40px; }
@@ -398,9 +390,7 @@ h1, h2, h3, h4{ font-family: var(--police-titre); line-height: 1.2; margin: 0; }
 .titre-section h2{ font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 800; }
 .titre-section p{ max-width: 620px; margin: 12px auto 0; color: var(--texte-doux); font-size: 1.05rem; }
 
-/* ============================================
-   CARTES DE PLATS
-   ============================================ */
+/* Les cartes des plats */
 .grille-plats{
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
@@ -492,7 +482,7 @@ h1, h2, h3, h4{ font-family: var(--police-titre); line-height: 1.2; margin: 0; }
 [data-theme="sombre"] .pastille-vegetarien{ color: #8EDBA5; }
 [data-theme="sombre"] .pastille-alcool{ background: #2C1E44; color: #CDB0FF; }
 
-/* Visuel de remplacement quand la photo n'existe pas encore */
+/* ce qu'on montre quand un plat n'a pas encore de photo */
 .visuel-reserve{
   display: flex;
   flex-direction: column;
@@ -512,7 +502,7 @@ h1, h2, h3, h4{ font-family: var(--police-titre); line-height: 1.2; margin: 0; }
 .visuel-reserve i{ font-size: 2.2rem; opacity: .9; }
 .visuel-reserve span{ font-family: var(--police-titre); font-weight: 700; font-size: 1.05rem; text-shadow: 0 2px 8px rgba(0,0,0,.25); }
 
-/* ---------- Sélecteur de quantité ---------- */
+/* le plus et le moins pour la quantité */
 .quantite{
   display: inline-flex;
   align-items: center;
@@ -533,9 +523,7 @@ h1, h2, h3, h4{ font-family: var(--police-titre); line-height: 1.2; margin: 0; }
 .quantite output{ min-width: 30px; text-align: center; font-weight: 800; }
 .quantite-petite button{ width: 34px; height: 34px; font-size: .8rem; }
 
-/* ============================================
-   FICHE PLAT (MODALE)
-   ============================================ */
+/* La fenêtre d'un plat */
 .modale{
   position: fixed;
   inset: 0;
@@ -647,9 +635,7 @@ h1, h2, h3, h4{ font-family: var(--police-titre); line-height: 1.2; margin: 0; }
   .fiche-contenu h2{ font-size: 1.5rem; }
 }
 
-/* ============================================
-   TIROIR PANIER
-   ============================================ */
+/* Le panier qui sort du côté */
 .tiroir{ position: fixed; inset: 0; z-index: 2500; visibility: hidden; overflow: hidden; }
 .tiroir.ouvert{ visibility: visible; }
 .tiroir-fond{ position: absolute; inset: 0; background: rgba(15,8,6,.55); opacity: 0; transition: opacity .3s; }
@@ -690,9 +676,7 @@ h1, h2, h3, h4{ font-family: var(--police-titre); line-height: 1.2; margin: 0; }
 .jauge{ display: block; height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
 .jauge span{ display: block; height: 100%; border-radius: inherit; background: var(--vert); transition: width .5s var(--courbe); }
 
-/* ============================================
-   ÉTAT VIDE, TOASTS, ANIMATIONS
-   ============================================ */
+/* Panier vide, petits messages et animations */
 .etat-vide{ text-align: center; padding: 40px 10px; color: var(--texte-doux); }
 .etat-vide > i{ font-size: 3rem; color: var(--rouge); opacity: .7; }
 .etat-vide p{ margin: 12px 0 18px; font-size: 1.05rem; }
@@ -758,9 +742,7 @@ h1, h2, h3, h4{ font-family: var(--police-titre); line-height: 1.2; margin: 0; }
 .apparition{ opacity: 0; transform: translateY(30px); transition: opacity .7s var(--courbe), transform .7s var(--courbe); transition-delay: var(--delai, 0s); }
 .apparition.visible{ opacity: 1; transform: none; }
 
-/* ============================================
-   BLOCS PARTAGÉS
-   ============================================ */
+/* Des blocs utilisés sur plusieurs pages */
 .carte-blanche{
   padding: 26px;
   border-radius: 24px;
@@ -776,9 +758,7 @@ h1, h2, h3, h4{ font-family: var(--police-titre); line-height: 1.2; margin: 0; }
 .encart-info i{ color: var(--orange); margin-top: 4px; }
 .encart-info a{ color: var(--rouge); font-weight: 800; }
 
-/* ============================================
-   FORMULAIRES (base commune)
-   ============================================ */
+/* Les formulaires */
 .champ{ display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
 .champ label{ font-weight: 700; font-size: .92rem; }
 .champ input, .champ select, .champ textarea{
@@ -798,9 +778,7 @@ h1, h2, h3, h4{ font-family: var(--police-titre); line-height: 1.2; margin: 0; }
 [data-theme="sombre"] .champ-erreur{ color: #FF8787; }
 .champ-aide{ margin: 0; color: var(--texte-doux); font-size: .84rem; }
 
-/* ============================================
-   PIED DE PAGE
-   ============================================ */
+/* Le bas de page */
 .pied-page{ margin-top: 60px; background: #1C1412; color: #E9DDD5; }
 .pied-conteneur{
   width: min(1200px, 100% - 40px);
@@ -825,10 +803,8 @@ h1, h2, h3, h4{ font-family: var(--police-titre); line-height: 1.2; margin: 0; }
 @media (max-width: 860px){ .pied-conteneur{ grid-template-columns: 1fr 1fr; } }
 @media (max-width: 520px){ .pied-conteneur{ grid-template-columns: 1fr; } }
 
-/* ============================================
-   Transitions entre les pages (View Transitions API, navigateurs récents)
-   L'en-tête reste en place, le contenu glisse doucement.
-   ============================================ */
+/* Quand on change de page, le haut reste en place et le contenu glisse.
+   J'ai utilisé View Transitions : les vieux navigateurs changent juste de page normalement. */
 @view-transition{ navigation: auto; }
 .entete{ view-transition-name: entete; }
 ::view-transition-old(root){ animation: gfSortiePage .22s var(--courbe) both; }

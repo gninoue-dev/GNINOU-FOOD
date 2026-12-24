@@ -1,8 +1,6 @@
-/* ============================================
-   GNINOU_FOOD — Page d'accueil
-   ============================================ */
+/* Le style de l'accueil */
 
-/* ---------- Hero ---------- */
+/* le grand bloc du haut */
 .hero{
   position: relative;
   overflow: hidden;
@@ -11,7 +9,7 @@
   background-image: var(--motif-wax);
 }
 .hero::before{
-  /* halo chaud derrière les assiettes */
+  /* une lumière chaude derrière les assiettes */
   content: "";
   position: absolute;
   right: -10%; top: -20%;
@@ -79,7 +77,7 @@
 .hero-chiffres strong{ font-family: var(--police-titre); font-size: 2.2rem; line-height: 1; color: var(--rouge); }
 .hero-chiffres span{ color: var(--texte-doux); font-weight: 700; font-size: .9rem; }
 
-/* ---------- Assiettes flottantes ---------- */
+/* les assiettes qui flottent */
 .hero-visuel{ position: relative; height: clamp(360px, 42vw, 520px); }
 .hero-assiette{
   position: absolute;
@@ -148,7 +146,7 @@
   .bouton-grand{ width: 100%; }
 }
 
-/* ---------- Bandeau défilant ---------- */
+/* le bandeau qui défile */
 .bandeau{
   overflow: hidden;
   padding: 14px 0;
@@ -170,7 +168,7 @@
 .bandeau i{ color: var(--jaune); }
 @keyframes defile{ to{ transform: translateX(-50%); } }
 
-/* ---------- Catégories ---------- */
+/* les catégories */
 .grille-categories{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
 .carte-categorie{
   position: relative;
@@ -205,7 +203,7 @@
 @media (max-width: 1000px){ .grille-categories{ grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 520px){ .grille-categories{ grid-template-columns: 1fr; } .carte-categorie{ min-height: 260px; } }
 
-/* ---------- Carrousel ---------- */
+/* le carrousel des plats du jour */
 .titre-gauche{ text-align: left; margin-bottom: 0; }
 .titre-gauche p{ margin-left: 0; }
 .entete-carrousel{ display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
@@ -224,7 +222,7 @@
 }
 .carrousel .carte-plat{ scroll-snap-align: start; }
 
-/* ---------- Étapes ---------- */
+/* les étapes pour commander */
 .etapes{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin: 0; padding: 0; list-style: none; counter-reset: etape; }
 .etape{
   position: relative;
@@ -260,7 +258,7 @@
 .etape p{ margin: 0; color: var(--texte-doux); }
 @media (max-width: 860px){ .etapes{ grid-template-columns: 1fr; } }
 
-/* ---------- Livraison et promo ---------- */
+/* la livraison et la promo */
 .livraison-grille{ display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: center; }
 .livraison-grille .titre-section{ margin-bottom: 24px; }
 .livraison-grille .champ{ max-width: 420px; }
@@ -317,7 +315,7 @@
 .carte-promo-note{ font-size: .9rem; opacity: .9; }
 @media (max-width: 860px){ .livraison-grille{ grid-template-columns: 1fr; } }
 
-/* ---------- Contact ---------- */
+/* le contact */
 .contact-grille{ display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
 .contact-grille .titre-section{ margin-bottom: 24px; }
 .contact-infos{ list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
@@ -343,10 +341,8 @@
 }
 @media (max-width: 860px){ .contact-grille{ grid-template-columns: 1fr; } }
 
-/* ============================================
-   Entrée de l'accueil : chaque bloc arrive à son tour,
-   puis le surlignage se dessine sous « livrées en un clic »
-   ============================================ */
+/* À l'ouverture chaque bloc arrive à son tour,
+   puis le trait se dessine sous « livrées en un clic » */
 .hero-texte > *{ animation: heroEntree .8s var(--courbe) both; }
 .hero-texte > :nth-child(1){ animation-delay: .05s; }
 .hero-texte > :nth-child(2){ animation-delay: .15s; }

@@ -1,7 +1,5 @@
-// ============================================
-// GNINOU_FOOD — Pages menus (services_pr/menu_*.html)
-// Paramètres d'URL : ?recherche=texte&tout=1 (recherche dans tous les menus)
-// ============================================
+/* Ce code permet d'avoir un seul script pour les 4 pages menus.
+   Avec ?recherche=texte&tout=1 on cherche dans tous les menus en même temps. */
 (function () {
   const parametres = new URLSearchParams(window.location.search);
   const categorie = trouverCategorie(document.body.dataset.categorie);
@@ -16,7 +14,7 @@
     tri: 'defaut'
   };
 
-  // ---------- Bannière ----------
+  // la bannière
   document.getElementById('banniereMenu').innerHTML = toutLeMenu
     ? `<div class="conteneur banniere-contenu">
          <p class="banniere-sur"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Recherche</p>
@@ -32,14 +30,14 @@
        </div>`;
   if (toutLeMenu) document.getElementById('banniereMenu').classList.add('banniere-recherche');
 
-  // ---------- Onglets des autres menus ----------
+  // les onglets vers les autres menus
   document.getElementById('ongletsMenus').innerHTML = CATEGORIES.map(c => `
     <a href="${chemin(c.page)}" class="onglet-menu ${!toutLeMenu && c.id === categorie.id ? 'actif' : ''}" style="--couleur-categorie:${c.couleur}"
       ${!toutLeMenu && c.id === categorie.id ? 'aria-current="page"' : ''}>
       <i class="${c.icone}" aria-hidden="true"></i> ${c.nom}
     </a>`).join('');
 
-  // ---------- Filtres ----------
+  // les filtres
   const tagsPresents = Object.keys(TAGS).filter(t => base.some(p => p.tags.includes(t)));
   document.getElementById('filtresTags').innerHTML = tagsPresents.map(t => `
     <button class="puce-filtre" data-tag="${t}" aria-pressed="false"><i class="${TAGS[t].icone}" aria-hidden="true"></i> ${TAGS[t].nom}</button>`).join('');
@@ -111,6 +109,6 @@
 
   rendre();
 
-  // ?plat=id ouvre directement la fiche
+  // avec ?plat=id on ouvre directement la fenêtre du plat
   if (parametres.get('plat')) ouvrirFichePlat(parametres.get('plat'));
 })();

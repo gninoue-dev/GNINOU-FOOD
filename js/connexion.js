@@ -1,10 +1,8 @@
-// ============================================
-// GNINOU_FOOD — Connexion et inscription
-// ?retour=page.html : page où revenir après succès.
-// ============================================
+/* La connexion et l'inscription.
+   ?retour=page.html dit où ramener la personne une fois connectée. */
 (function () {
   const parametres = new URLSearchParams(window.location.search);
-  // seules les pages du dossier Outils_site sont acceptées comme retour
+  // on accepte seulement nos propres pages, sinon un lien piégé pourrait envoyer la personne ailleurs
   const retour = /^[\w-]+\.html(#\w+)?$/.test(parametres.get('retour') || '') ? parametres.get('retour') : 'compte.html';
   const lienAutre = document.getElementById('lienAutre');
   if (parametres.get('retour')) lienAutre.href += `?retour=${encodeURIComponent(retour)}`;
@@ -14,7 +12,7 @@
     return;
   }
 
-  // Afficher / masquer le mot de passe
+  // le bouton pour voir le mot de passe
   document.querySelectorAll('[data-voir-mdp]').forEach(bouton => {
     bouton.addEventListener('click', () => {
       const champ = document.getElementById(bouton.dataset.voirMdp);
@@ -46,7 +44,7 @@
     }
   }
 
-  // ---------- Connexion ----------
+  // la connexion
   const formulaireConnexion = document.getElementById('formulaireConnexion');
   if (formulaireConnexion) {
     formulaireConnexion.addEventListener('submit', async e => {
@@ -74,7 +72,7 @@
     });
   }
 
-  // ---------- Inscription ----------
+  // l'inscription
   const formulaireInscription = document.getElementById('formulaireInscription');
   if (formulaireInscription) {
     const champMdp = document.getElementById('motDePasse');

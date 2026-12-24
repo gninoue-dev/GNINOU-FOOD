@@ -1,5 +1,5 @@
-// Crédits des photos téléchargées depuis Wikimedia Commons (licences libres).
-// Affichés sur la page Crédits du site.
+/* Les photos viennent de Wikimedia Commons (licences libres).
+   Les auteurs sont cités sur la page Crédits. */
 const CREDITS_PHOTOS = [
   {
     "id": "pizza",

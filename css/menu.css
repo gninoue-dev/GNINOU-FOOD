@@ -1,6 +1,4 @@
-/* ============================================
-   GNINOU_FOOD — Pages menus
-   ============================================ */
+/* Le style des pages menus */
 .banniere-menu{
   position: relative;
   overflow: hidden;
@@ -36,7 +34,7 @@
 .banniere-contenu h1{ font-size: clamp(2.4rem, 6vw, 4rem); font-weight: 800; line-height: 1; text-shadow: 0 4px 20px rgba(0,0,0,.4); }
 .banniere-contenu > p:last-child{ margin: 10px 0 0; font-size: 1.15rem; max-width: 560px; opacity: .92; }
 
-/* ---------- Onglets ---------- */
+/* les onglets */
 .onglets-menus{
   display: flex;
   gap: 10px;
@@ -70,7 +68,7 @@
 .onglet-menu.actif{ background: var(--couleur-categorie); color: #fff; }
 .onglet-menu.actif i{ color: #fff; }
 
-/* ---------- Barre d'outils ---------- */
+/* la recherche et les filtres */
 .barre-outils{
   position: sticky;
   top: calc(var(--hauteur-entete) + 4px);

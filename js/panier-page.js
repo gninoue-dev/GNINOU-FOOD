@@ -1,6 +1,4 @@
-// ============================================
-// GNINOU_FOOD — Page panier (Outils_site/panier.html)
-// ============================================
+// Ce code permet d'afficher la page du panier
 (function () {
   const zoneContenu = document.getElementById('contenuPanier');
   let confirmationVider = false;

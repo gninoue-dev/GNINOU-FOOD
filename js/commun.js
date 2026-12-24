@@ -1,13 +1,10 @@
-// ============================================
-// GNINOU_FOOD — Script commun à toutes les pages
-// En-tête, pied de page, panier, tiroir panier, recherche,
-// fiche plat, favoris, comptes simulés, thème sombre, toasts.
-// Les pages des sous-dossiers ont <body data-racine="../">.
-// ============================================
+/* Ce code est chargé sur toutes les pages : le haut, le bas, le panier, la recherche,
+   la fenêtre d'un plat, les favoris, les comptes et le thème sombre.
+   Les pages rangées dans un dossier ont <body data-racine="../"> pour retrouver les fichiers. */
 const RACINE = document.body.dataset.racine || '';
 const mouvementReduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// ---------- Utilitaires ----------
+// Des petites fonctions utiles
 function chemin(relatif) {
   return RACINE + relatif;
 }
@@ -37,7 +34,7 @@ function trouverCategorie(id) {
   return CATEGORIES.find(c => c.id === id);
 }
 
-// localStorage peut être indisponible (navigation privée, etc.)
+// en navigation privée localStorage peut être bloqué
 function lire(cle, defaut) {
   try {
     const valeur = window.localStorage.getItem(`gf.${cle}`);
@@ -51,13 +48,11 @@ function ecrire(cle, valeur) {
   try {
     window.localStorage.setItem(`gf.${cle}`, JSON.stringify(valeur));
   } catch (erreur) {
-    // stockage indisponible : le site fonctionne, sans mémoriser
+    // tant pis, le site marche quand même, il oublie juste
   }
 }
 
-// ============================================
-// Panier
-// ============================================
+// Le panier
 const Panier = {
   lignes() {
     return lire('panier', []).filter(l => trouverPlat(l.id));
@@ -105,7 +100,7 @@ const Panier = {
   }
 };
 
-// Calcul complet (remise, livraison) partagé par le panier et la commande
+// le panier et la commande utilisent ce même calcul, du coup ils donnent toujours le même total
 function calculerTotaux(nomZone, codePromo) {
   const sousTotal = Panier.sousTotal();
   const pourcentage = CONFIG.codesPromo[(codePromo || '').toUpperCase()] || 0;
@@ -116,7 +111,7 @@ function calculerTotaux(nomZone, codePromo) {
   return { sousTotal, pourcentage, remise, zone, gratuite, livraison, total: sousTotal - remise + livraison };
 }
 
-// Bloc des totaux, partagé avec la page commande
+// le bloc du total, pareil sur la page commande
 function htmlTotaux(totaux) {
   const reste = CONFIG.livraisonGratuiteDes - (totaux.sousTotal - totaux.remise);
   return `
@@ -133,9 +128,7 @@ function htmlTotaux(totaux) {
       </div>` : ''}`;
 }
 
-// ============================================
-// Favoris
-// ============================================
+// Les favoris
 const Favoris = {
   liste() { return lire('favoris', []); },
   contient(id) { return this.liste().includes(id); },
@@ -149,16 +142,14 @@ const Favoris = {
   }
 };
 
-// ============================================
-// Comptes (simulés dans le navigateur, sans serveur)
-// ============================================
+// Les comptes. Il n'y a pas de serveur, du coup tout reste dans le navigateur
 async function hacherMotDePasse(motDePasse) {
   const texte = `gninoufood:${motDePasse}`;
   if (window.crypto && window.crypto.subtle) {
     const empreinte = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(texte));
     return [...new Uint8Array(empreinte)].map(o => o.toString(16).padStart(2, '0')).join('');
   }
-  // page ouverte en file:// : repli non cryptographique (démo uniquement)
+  // si on ouvre la page en file:// le vrai chiffrement n'existe pas, ça c'est juste pour la démo
   let h = 0;
   for (const c of texte) h = (h * 31 + c.charCodeAt(0)) | 0;
   return `simple-${h}`;
@@ -179,7 +170,7 @@ const Compte = {
     ecrire('session', email);
     this.rattacherCommandes(email);
   },
-  // Les commandes passées sans compte sur cet appareil rejoignent le compte
+  // si on a commandé avant de créer son compte, on retrouve quand même ses commandes
   rattacherCommandes(email) {
     const commandes = lire('commandes', []);
     commandes.forEach(c => { if (!c.email) c.email = email; });
@@ -220,7 +211,7 @@ const Commandes = {
   }
 };
 
-// Suivi simulé : le statut avance avec le temps écoulé depuis la commande
+// le suivi est simulé : le statut avance selon le temps passé depuis la commande
 const ETAPES_SUIVI = [
   { nom: 'Commande reçue', icone: 'fa-solid fa-receipt', minutes: 0 },
   { nom: 'En préparation', icone: 'fa-solid fa-fire-burner', minutes: 2 },
@@ -235,9 +226,7 @@ function etapeCommande(commande) {
   return etape;
 }
 
-// ============================================
-// Thème sombre
-// ============================================
+// Le thème sombre
 function appliquerTheme(theme) {
   document.documentElement.dataset.theme = theme;
   ecrire('theme', theme);
@@ -249,9 +238,7 @@ function appliquerTheme(theme) {
   }
 }
 
-// ============================================
-// Toasts
-// ============================================
+// Les petits messages en bas de l'écran
 function toast(message, options = {}) {
   let zone = document.getElementById('zoneToasts');
   if (!zone) {
@@ -279,9 +266,7 @@ function toast(message, options = {}) {
   window.setTimeout(fermer, options.duree || 3200);
 }
 
-// ============================================
-// Visuels et cartes de plats (réutilisés par toutes les pages)
-// ============================================
+// L'image et la carte d'un plat, réutilisées partout
 function htmlVisuelPlat(plat, classe = '') {
   if (plat.image) {
     return `<img class="visuel-plat ${classe}" src="${cheminImage(plat.image)}" alt="${echapper(plat.nom)}" loading="lazy">`;
@@ -324,9 +309,7 @@ function htmlCartePlat(plat) {
     </article>`;
 }
 
-// ============================================
-// En-tête et pied de page
-// ============================================
+// Le haut et le bas de page
 function injecterEntete() {
   const page = document.body.dataset.page || '';
   const lien = (cible, libelle, cle) =>
@@ -456,7 +439,7 @@ function brancherEntete() {
   surDefilement();
   window.addEventListener('scroll', surDefilement, { passive: true });
 
-  // menu mobile
+  // le menu sur téléphone
   const burger = document.getElementById('boutonBurger');
   const nav = document.getElementById('navPrincipale');
   const ouvrirNav = ouvert => {
@@ -468,7 +451,7 @@ function brancherEntete() {
   burger.addEventListener('click', () => ouvrirNav(!nav.classList.contains('ouvert')));
   nav.addEventListener('click', e => { if (e.target.closest('a')) ouvrirNav(false); });
 
-  // sous-menu des catégories
+  // la liste des catégories
   const boutonMenus = document.getElementById('boutonMenus');
   const listeMenus = document.getElementById('listeMenus');
   boutonMenus.addEventListener('click', e => {
@@ -495,9 +478,7 @@ function brancherEntete() {
   });
 }
 
-// ============================================
-// Recherche globale avec suggestions
-// ============================================
+// La recherche avec les suggestions
 function rechercherPlats(texte) {
   const mots = sansAccents(texte.trim()).split(/\s+/).filter(Boolean);
   if (!mots.length) return [];
@@ -551,9 +532,7 @@ function brancherRecherche() {
   liste.addEventListener('click', e => { if (e.target.closest('[data-voir]')) fermer(); });
 }
 
-// ============================================
-// Fiche plat (fenêtre modale)
-// ============================================
+// La fenêtre d'un plat
 let elementAvantModale = null;
 
 function ouvrirFichePlat(id) {
@@ -653,7 +632,7 @@ function fermerFichePlat() {
   if (elementAvantModale && document.contains(elementAvantModale)) elementAvantModale.focus();
 }
 
-// Petite image qui "vole" jusqu'au panier
+// une petite image du plat vole jusqu'au panier
 function animerVersPanier(source) {
   const cible = document.getElementById('boutonPanier');
   cible.classList.remove('rebond');
@@ -674,9 +653,7 @@ function animerVersPanier(source) {
   ], { duration: 700, easing: 'cubic-bezier(.5,-0.3,.7,1)' }).onfinish = () => volant.remove();
 }
 
-// ============================================
-// Tiroir panier (aperçu rapide sur toutes les pages)
-// ============================================
+// Le panier qui sort du côté
 function creerTiroir() {
   const tiroir = document.createElement('aside');
   tiroir.className = 'tiroir';
@@ -772,9 +749,7 @@ function fermerTiroir() {
   if (elementAvantTiroir) elementAvantTiroir.focus();
 }
 
-// ============================================
-// Actions délégués (fonctionnent sur tout contenu injecté)
-// ============================================
+// Les clics. Comme les cartes sont ajoutées après, j'écoute toute la page au lieu de chaque bouton
 function brancherActionsGlobales() {
   document.addEventListener('click', e => {
     const ajouter = e.target.closest('[data-ajouter]');
@@ -806,16 +781,16 @@ function brancherActionsGlobales() {
   });
 
   document.addEventListener('panierChange', () => { majEntete(); rendreTiroir(); });
-  // synchronisation entre onglets
+  // si le site est ouvert dans deux onglets, le panier reste pareil dans les deux
   window.addEventListener('storage', e => {
     if (e.key === 'gf.panier') { majEntete(); rendreTiroir(); document.dispatchEvent(new CustomEvent('panierChangeExterne')); }
   });
 }
 
-// Apparition douce des éléments .apparition au défilement
+// les blocs apparaissent doucement quand on descend
 function observerApparitions(racine = document) {
   const elements = racine.querySelectorAll('.apparition:not(.visible)');
-  // Les éléments voisins arrivent l'un après l'autre (sauf délai déjà choisi)
+  // ceux qui sont côte à côte arrivent l'un après l'autre
   elements.forEach(el => {
     if (el.style.getPropertyValue('--delai')) return;
     const voisins = [...el.parentElement.children].filter(f => f.classList.contains('apparition'));
@@ -834,9 +809,7 @@ function observerApparitions(racine = document) {
   elements.forEach(el => observateur.observe(el));
 }
 
-// ============================================
-// Démarrage
-// ============================================
+// Et on lance tout
 (function demarrer() {
   appliquerTheme(lire('theme', null) || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'sombre' : 'clair'));
   injecterEntete();

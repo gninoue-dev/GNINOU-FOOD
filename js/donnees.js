@@ -1,26 +1,23 @@
-// ============================================
-// GNINOU_FOOD — Données du site
-// Tout le contenu (catalogue, livraison, réglages) est ici.
-// Pour ajouter un plat : copier une ligne dans "plats".
-// ============================================
+/* Tout le contenu du site est ici : les plats, la livraison et les réglages.
+   Pour ajouter un plat, il suffit de copier une ligne dans "plats". */
 const CONFIG = {
   nom: 'GNINOU_FOOD',
-  // Titulaire des droits d'auteur du site
+  // le nom affiché pour les droits d'auteur
   titulaireDroits: 'DEV-GNINOUE',
   slogan: 'Les saveurs de chez toi, livrées en un clic',
   email: 'info@gninoufood.com',
-  // À COMPLÉTER : numéro de commande WhatsApp (format international sans +, ex. '2250700000000').
-  // Vide = le bouton "Envoyer sur WhatsApp" n'apparaît pas.
+  /* À REMPLIR : le numéro WhatsApp qui reçoit les commandes, sans le + (ex. '2250700000000').
+     Tant que c'est vide, le bouton "Envoyer sur WhatsApp" reste caché. */
   whatsapp: '',
   telephoneAffiche: '',
   adresse: 'Abidjan, Côte d\'Ivoire',
   horaires: 'Tous les jours, 10 h - 22 h',
   devise: 'FCFA',
-  // Livraison offerte à partir de ce montant (0 = jamais)
+  // à partir de ce montant la livraison est offerte (0 = jamais)
   livraisonGratuiteDes: 15000,
-  // Codes promo : CODE -> pourcentage de réduction
+  // le code et son pourcentage de réduction
   codesPromo: { BIENVENUE: 10 },
-  // Communes livrées (frais en FCFA, délai en minutes)
+  // les communes où on livre, avec le prix en FCFA et le temps en minutes
   zones: [
     { nom: 'Cocody', frais: 1000, delai: '30-45' },
     { nom: 'Plateau', frais: 1000, delai: '30-45' },
@@ -44,7 +41,7 @@ const CONFIG = {
   ]
 };
 
-// Catégories = les 4 pages du dossier services_pr
+// chaque catégorie a sa page dans le dossier services_pr
 const CATEGORIES = [
   {
     id: 'local', nom: 'Plats Ivoiriens', page: 'services_pr/menu_local.html',
@@ -68,11 +65,11 @@ const CATEGORIES = [
   }
 ];
 
-// image : photo dans res/ (photos de res/images : Wikimedia Commons, voir js/credits.js)
-// null = visuel de remplacement dessiné.
-// tags : duJour (accueil), epice, vegetarien, alcool (18+)
+/* image : la photo dans res/ (celles de res/images viennent de Wikimedia Commons, voir js/credits.js).
+   Avec null on affiche un dessin à la place.
+   tags : duJour (visible à l'accueil), epice, vegetarien, alcool (18+) */
 const PLATS = [
-  // ---------- Plats ivoiriens ----------
+  // les plats ivoiriens
   { id: 'attieke-poisson', categorie: 'local', nom: 'Attiéké Poisson', prix: 3500, description: 'Poisson braisé accompagné d\'attiéké, tomate, oignon et piment doux.', image: 'res/res_localmenu/attieképoisson.jpeg', tags: ['duJour', 'epice'] },
   { id: 'alloco-poulet', categorie: 'local', nom: 'Alloco Poulet', prix: 3000, description: 'Poulet grillé servi avec alloco croustillant.', image: 'res/res_localmenu/allocopoulet.jpeg', tags: [] },
   { id: 'sauce-bawhin', categorie: 'local', nom: 'Sauce Bawhin', prix: 3000, description: 'La sauce africaine qui fait sensation.', image: 'res/bawhin.jpeg', tags: ['duJour'] },
@@ -84,7 +81,7 @@ const PLATS = [
   { id: 'sauce-arachide', categorie: 'local', nom: 'Sauce Arachide', prix: 3000, description: 'Délicieuse sauce aux arachides servie avec riz.', image: 'res/res_localmenu/Sauce_arachide.jpeg', tags: [] },
   { id: 'tiep', categorie: 'local', nom: 'Tiep Bou Dien', prix: 4000, description: 'Riz au poisson sénégalais, riche en saveurs.', image: 'res/res_localmenu/tieboudien.jpeg', tags: [] },
 
-  // ---------- Plats étrangers ----------
+  // les plats d'ailleurs
   { id: 'pizza', categorie: 'etranger', nom: 'Pizza Margherita', prix: 4000, description: 'Pizza italienne classique avec tomate, mozzarella et basilic.', image: 'res/images/pizza.jpg', tags: ['vegetarien'] },
   { id: 'sushi', categorie: 'etranger', nom: 'Sushi Assortiment', prix: 5500, description: 'Assortiment de sushi japonais frais.', image: 'res/images/sushi.jpg', tags: [] },
   { id: 'tacos', categorie: 'etranger', nom: 'Tacos Mexicains', prix: 3500, description: 'Tortillas garnies de viande, légumes et sauce épicée.', image: 'res/images/tacos.jpg', tags: ['epice'] },
@@ -98,7 +95,7 @@ const PLATS = [
   { id: 'ramen', categorie: 'etranger', nom: 'Ramen Japonais', prix: 4200, description: 'Nouilles dans un bouillon parfumé avec porc, œuf et algues.', image: 'res/plats_japonais.png', tags: [] },
   { id: 'tempura', categorie: 'etranger', nom: 'Tempura Japonais', prix: 3800, description: 'Beignets légers de crevettes et légumes croustillants.', image: 'res/images/tempura.jpg', tags: [] },
 
-  // ---------- Douceurs ----------
+  // les douceurs
   { id: 'gateau-chocolat', categorie: 'douceurs', nom: 'Gâteau au Chocolat', prix: 2000, description: 'Moelleux au chocolat fondant.', image: 'res/GâteauChocolat.jpeg', tags: ['duJour', 'vegetarien'] },
   { id: 'crepes', categorie: 'douceurs', nom: 'Crêpes Sucrées', prix: 1800, description: 'Crêpes garnies de chocolat et banane.', image: 'res/crepe.jpeg', tags: ['duJour', 'vegetarien'] },
   { id: 'beignets', categorie: 'douceurs', nom: 'Beignets Ivoiriens', prix: 1000, description: 'Petits beignets sucrés croustillants.', image: 'res/beignet .jpeg', tags: ['duJour', 'vegetarien'] },
@@ -121,7 +118,7 @@ const PLATS = [
   { id: 'brownie', categorie: 'douceurs', nom: 'Brownie Américain', prix: 3200, description: 'Gâteau au chocolat fondant avec noix.', image: 'res/images/brownie.jpg', tags: ['vegetarien'] },
   { id: 'strudel', categorie: 'douceurs', nom: 'Strudel Autrichien', prix: 3800, description: 'Pâtisserie feuilletée aux pommes.', image: 'res/images/strudel.jpg', tags: ['vegetarien'] },
 
-  // ---------- Boissons ----------
+  // les boissons
   { id: 'bissap', categorie: 'boissons', nom: 'Jus de Bissap', prix: 1500, description: 'Jus naturel d\'hibiscus fait maison, servi frais.', image: 'res/jusbissap.jpeg', tags: ['duJour', 'vegetarien'] },
   { id: 'gingembre', categorie: 'boissons', nom: 'Jus de Gingembre', prix: 1500, description: 'Boisson piquante et rafraîchissante.', image: 'res/images/gingembre.jpg', tags: ['vegetarien', 'epice'] },
   { id: 'tamarin', categorie: 'boissons', nom: 'Jus de Tamarin', prix: 1500, description: 'Saveur acidulée et sucrée, typique d\'Afrique.', image: 'res/images/tamarin.jpg', tags: ['vegetarien'] },

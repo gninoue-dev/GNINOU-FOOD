@@ -1,8 +1,6 @@
-// ============================================
-// GNINOU_FOOD — Commande en 3 étapes et suivi (Outils_site/commande.html)
-// ?numero=GF-XXXXXX affiche le suivi d'une commande passée.
-// Aucun paiement réel : site de démonstration sans serveur.
-// ============================================
+/* Ce code permet de passer la commande en 3 étapes puis de la suivre.
+   Avec ?numero=GF-XXXXXX dans l'adresse on arrive direct sur le suivi.
+   Personne ne paie pour de vrai : c'est une démo, il n'y a pas de serveur. */
 (function () {
   const zone = document.getElementById('contenuCommande');
   const parametres = new URLSearchParams(window.location.search);
@@ -22,7 +20,7 @@
   }
   let etape = 0;
 
-  // Numéro ivoirien : 10 chiffres commençant par 01, 05, 07, 21, 25 ou 27
+  // un numéro ivoirien a 10 chiffres et commence par 01, 05, 07, 21, 25 ou 27
   function telephoneValide(numero) {
     const chiffres = numero.replace(/\D/g, '').replace(/^225/, '');
     return /^(01|05|07|21|25|27)\d{8}$/.test(chiffres);
@@ -33,9 +31,7 @@
     return chiffres.replace(/(\d{2})(?=\d)/g, '$1 ').trim();
   }
 
-  // ============================================
-  // Formulaire
-  // ============================================
+  // Le formulaire
   function rendreFormulaire() {
     if (!Panier.lignes().length) {
       zone.innerHTML = `
@@ -223,9 +219,7 @@
     document.querySelector('.titre-etape')?.focus({ preventScroll: true });
   }
 
-  // ============================================
-  // Validation finale
-  // ============================================
+  // Quand on valide la commande
   function passerCommande() {
     const code = lire('promo', '');
     const totaux = calculerTotaux(brouillon.commune, code);
@@ -258,9 +252,7 @@
     lancerConfettis();
   }
 
-  // ============================================
-  // Suivi de commande
-  // ============================================
+  // Le suivi
   function messageWhatsapp(commande) {
     const lignes = commande.lignes.map(l => `- ${l.quantite} x ${l.nom}${l.note ? ` (${l.note})` : ''}`).join('\n');
     return `Bonjour ${CONFIG.nom} ! Commande ${commande.numero}\n${lignes}\nTotal : ${formaterPrix(commande.total)}\nLivraison : ${commande.adresse}, ${commande.commune}\nNom : ${commande.nom} - ${commande.telephone}`;
@@ -343,7 +335,7 @@
     window.setTimeout(() => conteneur.remove(), 4500);
   }
 
-  // ---------- Démarrage ----------
+  // au chargement on regarde s'il y a un numéro de commande dans l'adresse
   const numero = parametres.get('numero');
   const commandeExistante = numero && Commandes.trouver(numero);
   if (commandeExistante) rendreSuivi(commandeExistante, false);

@@ -1,8 +1,6 @@
-// ============================================
-// GNINOU_FOOD — Page d'accueil
-// ============================================
+// Ce code permet de remplir la page d'accueil avec les données de donnees.js
 (function () {
-  // ---------- Chiffres du hero ----------
+  // les chiffres du haut
   const chiffres = [
     { valeur: PLATS.length, libelle: 'plats et boissons' },
     { valeur: CONFIG.zones.length, libelle: 'communes livrées' },
@@ -23,7 +21,7 @@
     });
   }
 
-  // ---------- Catégories ----------
+  // les catégories
   document.getElementById('grilleCategories').innerHTML = CATEGORIES.map((c, i) => `
     <a href="${c.page}" class="carte-categorie apparition" style="--delai:${i * 0.08}s; --couleur-categorie:${c.couleur}">
       <img src="${encodeURI(c.image)}" alt="" loading="lazy">
@@ -36,7 +34,7 @@
       </span>
     </a>`).join('');
 
-  // ---------- Plats du jour (carrousel) ----------
+  // les plats du jour
   const carrousel = document.getElementById('carrouselDuJour');
   carrousel.innerHTML = PLATS.filter(p => p.tags.includes('duJour')).map(htmlCartePlat).join('');
   document.querySelectorAll('[data-defiler]').forEach(bouton => {
@@ -47,7 +45,7 @@
     });
   });
 
-  // ---------- Favoris ----------
+  // les favoris
   function rendreFavoris() {
     const favoris = Favoris.liste().map(trouverPlat).filter(Boolean);
     document.getElementById('sectionFavoris').hidden = !favoris.length;
@@ -56,7 +54,7 @@
   rendreFavoris();
   document.addEventListener('favorisChange', rendreFavoris);
 
-  // ---------- Zones de livraison ----------
+  // les communes où on livre
   const choixZone = document.getElementById('choixZone');
   choixZone.innerHTML = '<option value="">Choisir ma commune...</option>' +
     CONFIG.zones.map(z => `<option value="${z.nom}">${z.nom}</option>`).join('');
@@ -80,7 +78,7 @@
   choixZone.addEventListener('change', afficherZone);
   afficherZone();
 
-  // ---------- Code promo ----------
+  // le code promo
   const [code, pourcentage] = Object.entries(CONFIG.codesPromo)[0] || [];
   if (code) {
     document.getElementById('codePromo').textContent = code;
@@ -98,7 +96,7 @@
     document.querySelector('.carte-promo').hidden = true;
   }
 
-  // ---------- Contact ----------
+  // le contact
   document.getElementById('contactInfos').innerHTML = `
     <li><span class="contact-icone"><i class="fa-solid fa-envelope" aria-hidden="true"></i></span><span><small>Email</small><a href="mailto:${CONFIG.email}">${CONFIG.email}</a></span></li>
     ${CONFIG.whatsapp ? `<li><span class="contact-icone"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i></span><span><small>WhatsApp</small><a href="https://wa.me/${CONFIG.whatsapp}" target="_blank" rel="noopener">${CONFIG.telephoneAffiche || CONFIG.whatsapp}</a></span></li>` : ''}
@@ -124,6 +122,6 @@
     toast('Ton application email va s\'ouvrir avec ton message.', { icone: 'fa-solid fa-paper-plane' });
   });
 
-  // le lien #contact / #livraison du menu fonctionne aussi sur cette page
+  // sur cette page aussi, les liens #contact et #livraison du menu doivent descendre au bon endroit
   observerApparitions();
 })();

@@ -23,17 +23,20 @@
 
   // ouvert ou fermé, et la commune : on n'annonce que le vrai délai
   document.getElementById('heroStatut').innerHTML = htmlStatutMaquis();
-  if (!etatMaquis().ouvert) document.getElementById('heroCommander').textContent = `Voir les menus, on rouvre à ${heureCourte(minutesDuJour(CONFIG.ouverture.ouvre))}`;
+  if (!etatMaquis().ouvert) document.getElementById('heroCommander').textContent = `Commander pour ${heureCourte(minutesDuJour(CONFIG.ouverture.ouvre))}`;
   const heroZone = document.getElementById('heroZone');
   heroZone.innerHTML = '<option value="">Ta commune ?</option>' + CONFIG.zones.map(z => `<option value="${z.nom}">${z.nom}</option>`).join('');
   function majHeroZone() {
     const zone = zoneChoisie();
-    const plusCourt = Math.min(...CONFIG.zones.map(z => bornesDelai(z.delai).min));
+    const etat = etatMaquis();
     heroZone.value = zone ? zone.nom : '';
+    // fermé, on annonce l'arrivée calculée depuis l'ouverture ; ouvert, le délai de la commune
     document.getElementById('heroZoneInfo').innerHTML = zone
-      ? `${zone.delai} min · <span class="ordi-seul">livraison </span>${formaterPrix(zone.frais)}`
-      : '<span class="ordi-seul">pour voir le </span>délai et<span class="ordi-seul"> les</span> frais';
-    document.getElementById('heroDelai').textContent = zone ? `${zone.delai} min` : `Dès ${plusCourt} min`;
+      ? `<b>${etat.ouvert ? `${zone.delai} min` : `Arrivée ${fenetreArrivee(etat.reouverture, zone.delai)}`}</b> <span>livraison ${formaterPrix(zone.frais)}</span>`
+      : '<span>pour voir le délai et les frais</span>';
+    // pas de délai sur les assiettes tant que la commune n'est pas choisie
+    document.getElementById('heroEtiquetteDelai').hidden = !zone;
+    document.getElementById('heroDelai').textContent = zone ? `${zone.delai} min` : '';
   }
   heroZone.addEventListener('change', () => choisirZone(heroZone.value));
   document.addEventListener('zoneChange', majHeroZone);

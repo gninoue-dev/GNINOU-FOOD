@@ -237,7 +237,8 @@ function minutesDuJour(texte) {
 
 function heureCourte(minutes) {
   const m = ((minutes % 1440) + 1440) % 1440;
-  return `${Math.floor(m / 60)} h${m % 60 ? ` ${String(m % 60).padStart(2, '0')}` : ''}`;
+  // \u00a0 : une espace qui ne se coupe pas en fin de ligne
+  return `${Math.floor(m / 60)}\u00a0h${m % 60 ? `\u00a0${String(m % 60).padStart(2, '0')}` : ''}`;
 }
 
 function heureAbidjan(date) {

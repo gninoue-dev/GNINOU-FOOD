@@ -10,6 +10,9 @@ Site statique en HTML, CSS et JavaScript, sans framework et sans étape de build
 - Panier enregistré dans le navigateur, tiroir panier sur toutes les pages, code promo, frais de livraison par commune et livraison offerte à partir d'un montant.
 - Commande en 3 étapes (livraison, paiement Mobile Money ou espèces, confirmation) avec suivi animé de la commande.
 - Comptes clients, favoris, historique de commandes et bouton « Recommander ».
+- Commune choisie dès l'accueil : le délai et les frais affichés sont ceux de la commune.
+- Quantités réglables sur les cartes, barre du panier sur téléphone, boisson conseillée avec chaque plat.
+- Ouvert ou fermé selon l'heure d'Abidjan, heure d'arrivée estimée et ticket de maquis après la commande.
 - Thème clair et sombre, version mobile, accessibilité au clavier.
 
 C'est un site de démonstration : comptes et commandes sont enregistrés uniquement dans le navigateur, et aucun paiement n'est réellement débité.
@@ -28,7 +31,8 @@ Tout se règle dans `js/donnees.js` :
 
 - **Plats :** nom, prix, description, photo, tags.
 - **Communes livrées :** frais et délais.
-- **Réglages :** codes promo, seuil de la livraison offerte, numéro WhatsApp.
+- **Boissons conseillées :** la liste `ACCORDS`.
+- **Réglages :** horaires et dernière commande, codes promo, seuil de la livraison offerte, numéro WhatsApp.
 
 ## Crédits
 

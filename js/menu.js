@@ -37,10 +37,24 @@
       <i class="${c.icone}" aria-hidden="true"></i> ${c.nom}
     </a>`).join('');
 
+  const ongletActif = document.querySelector('.onglet-menu.actif');
+  if (ongletActif) ongletActif.parentElement.scrollLeft = ongletActif.offsetLeft - 16;
+
   // les filtres
   const tagsPresents = Object.keys(TAGS).filter(t => base.some(p => p.tags.includes(t)));
   document.getElementById('filtresTags').innerHTML = tagsPresents.map(t => `
     <button class="puce-filtre" data-tag="${t}" aria-pressed="false"><i class="${TAGS[t].icone}" aria-hidden="true"></i> ${TAGS[t].nom}</button>`).join('');
+
+  // sur téléphone les filtres se rangent derrière un bouton
+  const barre = document.querySelector('.barre-outils');
+  barre.id = 'barreOutils';
+  const boutonFiltrer = document.createElement('button');
+  boutonFiltrer.className = 'bouton bouton-secondaire bouton-filtrer';
+  boutonFiltrer.setAttribute('aria-controls', 'barreOutils');
+  const ouvrirFiltres = ouvert => { barre.classList.toggle('ouverte', ouvert); boutonFiltrer.setAttribute('aria-expanded', ouvert); };
+  boutonFiltrer.addEventListener('click', () => ouvrirFiltres(!barre.classList.contains('ouverte')));
+  barre.before(boutonFiltrer);
+  ouvrirFiltres(!!etat.texte);
 
   const champTexte = document.getElementById('filtreTexte');
   const champPrix = document.getElementById('filtrePrix');
@@ -67,6 +81,8 @@
     document.getElementById('valeurPrix').textContent = formaterPrix(etat.prix);
     document.getElementById('compteResultats').textContent =
       `${liste.length} plat${liste.length > 1 ? 's' : ''} sur ${base.length}`;
+    const actifs = etat.tags.size + (etat.texte ? 1 : 0) + (etat.prix < prixMax ? 1 : 0) + (etat.tri !== 'defaut' ? 1 : 0);
+    boutonFiltrer.innerHTML = `<i class="fa-solid fa-sliders" aria-hidden="true"></i> Filtrer${actifs ? ` (${actifs})` : ''}`;
     const grille = document.getElementById('grilleMenu');
     grille.innerHTML = liste.length
       ? liste.map(htmlCartePlat).join('')

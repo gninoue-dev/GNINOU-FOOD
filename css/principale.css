@@ -30,7 +30,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin: 0 0 18px;
+  margin: 0;
   padding: 8px 16px;
   border-radius: 999px;
   background: var(--encre);
@@ -38,6 +38,7 @@
   font-weight: 800;
   font-size: .9rem;
 }
+.hero-haut{ display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-bottom: 18px; }
 .hero-badge i{ color: var(--orange); }
 .hero h1{
   font-size: clamp(2.6rem, 6.2vw, 4.8rem);
@@ -123,7 +124,7 @@
   font-size: 1.15rem;
   line-height: 1.05;
   color: #fff;
-  background: var(--rouge);
+  background: var(--rouge-plein);
   clip-path: polygon(50% 0%, 61% 12%, 77% 6%, 80% 22%, 96% 26%, 90% 41%, 100% 54%, 87% 63%, 91% 79%, 75% 81%, 70% 97%, 55% 90%, 41% 100%, 33% 85%, 17% 90%, 16% 73%, 0% 67%, 9% 53%, 2% 38%, 17% 31%, 18% 14%, 35% 15%);
   animation: tourne 12s linear infinite;
 }
@@ -137,20 +138,35 @@
   .hero-visuel{ order: -1; height: 340px; max-width: 460px; width: 100%; margin: 0 auto; }
   .hero-texte{ text-align: center; }
   .hero-sous-titre{ margin-inline: auto; }
-  .hero-actions, .hero-chiffres{ justify-content: center; }
+  .hero-haut, .hero-actions, .hero-chiffres{ justify-content: center; }
+  .hero-commune{ margin-inline: auto; }
 }
-@media (max-width: 520px){
-  .hero-visuel{ height: 280px; }
-  .hero-sticker{ width: 84px; height: 84px; font-size: .95rem; }
-  .hero-etiquette{ padding: 8px 12px; font-size: .85rem; }
-  .bouton-grand{ width: 100%; }
+
+/* la commune, juste sous le bouton : le délai affiché est le vrai */
+.hero-commune{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 16px;
+  padding: 0 18px 0 16px;
+  border: 2px solid var(--bordure);
+  border-radius: 999px;
+  background: var(--surface);
+  font-weight: 700;
 }
+.hero-commune:focus-within{ border-color: var(--rouge); }
+.hero-commune i{ color: var(--rouge); }
+.hero-commune select{ min-height: 44px; padding: 0 2px; border: none; background: var(--surface); font-weight: 800; cursor: pointer; outline: none; field-sizing: content; }
+.hero-commune span{ color: var(--texte-doux); font-size: .9rem; white-space: nowrap; }
+.hero-categories{ display: none; }
 
 /* le bandeau qui défile */
 .bandeau{
   overflow: hidden;
   padding: 14px 0;
-  background: var(--rouge);
+  background: var(--rouge-plein);
   color: #fff;
   transform: rotate(-1.2deg);
   margin: 0 -10px;
@@ -201,7 +217,7 @@
 .carte-categorie-lien i{ transition: transform .25s; }
 .carte-categorie:hover .carte-categorie-lien i{ transform: translateX(5px); }
 @media (max-width: 1000px){ .grille-categories{ grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 520px){ .grille-categories{ grid-template-columns: 1fr; } .carte-categorie{ min-height: 260px; } }
+@media (max-width: 520px){ .grille-categories{ gap: 12px; } .carte-categorie{ min-height: 200px; } .carte-categorie-contenu{ padding: 14px; } .carte-categorie small{ display: none; } .carte-categorie strong{ font-size: 1.2rem; } }
 
 /* le carrousel des plats du jour */
 .titre-gauche{ text-align: left; margin-bottom: 0; }
@@ -223,24 +239,13 @@
 .carrousel .carte-plat{ scroll-snap-align: start; }
 
 /* les étapes pour commander */
-.etapes{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin: 0; padding: 0; list-style: none; counter-reset: etape; }
+.etapes{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin: 0; padding: 0; list-style: none; }
 .etape{
   position: relative;
   padding: 30px 26px;
   border-radius: 24px;
   background: var(--surface);
   border: 2px solid var(--bordure);
-  counter-increment: etape;
-}
-.etape::before{
-  content: counter(etape);
-  position: absolute;
-  top: 18px; right: 22px;
-  font-family: var(--police-titre);
-  font-size: 3.6rem;
-  font-weight: 800;
-  line-height: 1;
-  color: var(--rouge-pale);
 }
 .etape-icone{
   width: 64px; height: 64px;
@@ -355,3 +360,68 @@
 @keyframes heroVisuel{ from{ opacity: 0; transform: scale(.9) rotate(-3deg); } }
 @keyframes heroSurligne{ from{ transform: rotate(-1.5deg) scaleX(0); } }
 
+
+.contact-whatsapp h3{ font-size: 1.4rem; }
+.contact-whatsapp p{ color: var(--texte-doux); }
+
+/* Le premier écran du téléphone : la table continue des deux côtés, et on voit déjà les plats */
+@media (max-width: 640px){
+  main{ display: flex; flex-direction: column; }
+  main > *{ order: 3; }
+  main > .hero{ order: 0; padding: 12px 0 14px; }
+  main > #plats-du-jour{ order: 1; padding: 12px 0 20px; }
+  main > .bandeau{ order: 2; padding: 8px 0; border-width: 3px; }
+  .bandeau span{ font-size: 1.15rem; }
+  .hero-grille{ display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+  .hero-texte{ display: contents; }
+  .hero-texte > *{ text-align: center; }
+  .hero-haut{ order: 0; flex-wrap: nowrap; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .hero-badge{ padding: 5px 11px; font-size: .78rem; white-space: nowrap; }
+  .hero-haut .statut-maquis{ font-size: .78rem; text-align: left; line-height: 1.25; }
+  .hero-visuel{ order: 1; height: 196px; width: auto; max-width: none; margin: 0 -20px; }
+  .hero-texte h1{ order: 2; margin: 10px 0 6px; font-size: min(7.4vw, 2.3rem); line-height: 1.08; }
+  .surligne{ display: inline-block; font-size: 1.3em; }
+  .hero-sous-titre{ order: 3; margin: 0 0 12px; font-size: .95rem; }
+  .hero-actions{ order: 4; }
+  .hero-commune{ order: 5; margin: 10px auto 0; padding: 0 14px 0 12px; gap: 6px; }
+  .hero-commune span{ font-size: .85rem; }
+  .hero-categories{ order: 6; }
+  .hero-chiffres{ display: none; }
+  .bouton-grand{ width: 100%; min-height: 52px; }
+  .hero-assiette{ border-width: 6px; box-shadow: 0 16px 30px -14px rgba(90,40,20,.55); }
+  .hero-assiette-1{ width: 186px; top: 4px; left: calc(50% - 93px); }
+  .hero-assiette-2{ width: 142px; left: -46px; bottom: 6px; }
+  .hero-assiette-3{ width: 142px; right: -46px; bottom: 6px; }
+  .hero-etiquette-1, .hero-forme{ display: none; }
+  .hero-etiquette-2{ right: auto; left: calc(50% - 142px); bottom: 4px; padding: 5px 12px; font-size: .82rem; }
+  .hero-sticker{ width: 78px; height: 78px; top: -2px; right: calc(50% - 134px); font-size: .88rem; }
+  .hero-categories{
+    display: flex;
+    gap: 8px;
+    margin: 14px -20px 0;
+    padding: 0 20px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .hero-categories a{
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 44px;
+    padding: 0 15px;
+    border: 2px solid var(--bordure);
+    border-radius: 999px;
+    background: var(--surface);
+    font-family: var(--police-titre);
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .hero-categories i{ color: var(--couleur-categorie); }
+  #plats-du-jour .sur-titre, .fleches-carrousel{ display: none; }
+  .entete-carrousel{ margin-bottom: 10px; }
+  .entete-carrousel h2{ font-size: 1.4rem; }
+  .carrousel{ grid-auto-columns: 232px; gap: 14px; margin: 0 -20px; padding: 4px 20px 18px; scroll-padding-left: 20px; }
+  .carrousel .carte-plat-corps{ padding: 12px 14px 14px; }
+}

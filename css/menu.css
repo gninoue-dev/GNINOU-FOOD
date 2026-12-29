@@ -139,3 +139,19 @@
   .filtre-prix, .filtre-tri{ flex: 1 1 140px; }
   .filtre-tri select{ width: 100%; }
 }
+
+/* sur téléphone on voit les plats tout de suite, les filtres sont derrière le bouton */
+.bouton-filtrer{ display: none; }
+@media (max-width: 760px){
+  .banniere-menu{ min-height: 148px; }
+  .banniere-contenu{ padding: 20px 0 40px; }
+  .banniere-sur{ margin-bottom: 6px; padding: 3px 12px; font-size: .85rem; }
+  .banniere-contenu h1{ font-size: 2rem; }
+  .banniere-contenu > p:last-child{ display: none; }
+  .onglets-menus{ margin-bottom: 14px; }
+  .bouton-filtrer{ display: inline-flex; float: right; min-height: 44px; background: var(--surface); }
+  .barre-outils{ display: none; clear: both; }
+  .barre-outils.ouverte{ display: flex; }
+  .compte-resultats{ margin: 0 0 14px; line-height: 44px; }
+  .grille-plats{ clear: both; }
+}

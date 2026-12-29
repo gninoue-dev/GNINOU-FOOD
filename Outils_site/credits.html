@@ -6,6 +6,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Crédits photos — GNINOU_FOOD</title>
   <link rel="icon" type="image/png" href="../res/logo.png">
+  <meta name="theme-color" content="#D62828">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&amp;family=Nunito:wght@400;600;700;800&amp;display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="../css/commun.css">
   <link rel="stylesheet" href="../css/compte.css">
@@ -17,6 +21,7 @@
   <main id="contenu" class="conteneur page-credits">
     <h1 class="titre-credits"><i class="fa-solid fa-camera" aria-hidden="true"></i> Crédits photos</h1>
     <p>Les photos des dossiers <code>res/</code> et <code>res/res_localmenu/</code> appartiennent à DEV-GNINOUE.
+      Le site affiche des copies plus légères (<code>res/leger/</code>) : photos redimensionnées et converties en WebP.
       Les photos du dossier <code>res/images/</code> viennent de <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a>,
       sous licences libres : merci à leurs auteurs. Elles ont été recadrées et compressées.</p>
     <p>Icônes : <a href="https://fontawesome.com" target="_blank" rel="noopener">Font Awesome</a> (CC BY 4.0). Polices : Baloo 2 et Nunito (SIL Open Font License).</p>
@@ -35,7 +40,7 @@
     document.getElementById('corpsCredits').innerHTML = CREDITS_PHOTOS.map(c => {
       const plat = trouverPlat(c.id);
       return `<tr>
-        <td><img src="../res/images/${c.id}.jpg" alt="" width="80" height="60" loading="lazy"></td>
+        <td><img src="../res/leger/${c.id}.webp" alt="" width="80" height="60" loading="lazy"></td>
         <td>${plat ? echapper(plat.nom) : c.id}</td>
         <td>${echapper(c.auteur)}</td>
         <td><a href="${c.source}" target="_blank" rel="noopener">${echapper(c.licence)}</a></td>

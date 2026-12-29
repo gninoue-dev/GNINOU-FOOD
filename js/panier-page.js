@@ -84,8 +84,8 @@
           <a class="bouton bouton-principal bouton-large bouton-commander" href="commande.html"><i class="fa-solid fa-lock" aria-hidden="true"></i> Passer la commande</a>
           <ul class="reassurance">
             <li><i class="fa-solid fa-mobile-screen" aria-hidden="true"></i> Mobile Money ou espèces</li>
-            <li><i class="fa-solid fa-motorcycle" aria-hidden="true"></i> Livraison rapide</li>
-            <li><i class="fa-solid fa-headset" aria-hidden="true"></i> Service client disponible</li>
+            <li><i class="fa-solid fa-motorcycle" aria-hidden="true"></i> ${totaux.zone ? `${totaux.zone.nom} : ${totaux.zone.delai} min` : `Livraison dans ${CONFIG.zones.length} communes`}</li>
+            <li><i class="fa-solid fa-envelope" aria-hidden="true"></i> Une question ? ${CONFIG.email}</li>
           </ul>
         </aside>
       </div>`;
@@ -104,10 +104,10 @@
     });
     zoneContenu.querySelectorAll('[data-ajouter-mini]').forEach(b => b.addEventListener('click', () => {
       Panier.ajouter(b.dataset.ajouterMini, 1);
-      animerVersPanier(b);
+      sauterPanier();
       toast(`${echapper(trouverPlat(b.dataset.ajouterMini).nom)} ajouté !`);
     }));
-    document.getElementById('panierZone').addEventListener('change', e => { ecrire('zone', e.target.value); rendre(); });
+    document.getElementById('panierZone').addEventListener('change', e => { choisirZone(e.target.value); rendre(); });
     document.getElementById('formulairePromo').addEventListener('submit', e => {
       e.preventDefault();
       const code = document.getElementById('champPromo').value.trim().toUpperCase();

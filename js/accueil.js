@@ -21,6 +21,28 @@
     });
   }
 
+  // ouvert ou fermé, et la commune : on n'annonce que le vrai délai
+  document.getElementById('heroStatut').innerHTML = htmlStatutMaquis();
+  if (!etatMaquis().ouvert) document.getElementById('heroCommander').textContent = `Voir les menus, on rouvre à ${heureCourte(minutesDuJour(CONFIG.ouverture.ouvre))}`;
+  const heroZone = document.getElementById('heroZone');
+  heroZone.innerHTML = '<option value="">Ta commune ?</option>' + CONFIG.zones.map(z => `<option value="${z.nom}">${z.nom}</option>`).join('');
+  function majHeroZone() {
+    const zone = zoneChoisie();
+    const plusCourt = Math.min(...CONFIG.zones.map(z => bornesDelai(z.delai).min));
+    heroZone.value = zone ? zone.nom : '';
+    document.getElementById('heroZoneInfo').innerHTML = zone
+      ? `${zone.delai} min · <span class="ordi-seul">livraison </span>${formaterPrix(zone.frais)}`
+      : '<span class="ordi-seul">pour voir le </span>délai et<span class="ordi-seul"> les</span> frais';
+    document.getElementById('heroDelai').textContent = zone ? `${zone.delai} min` : `Dès ${plusCourt} min`;
+  }
+  heroZone.addEventListener('change', () => choisirZone(heroZone.value));
+  document.addEventListener('zoneChange', majHeroZone);
+  majHeroZone();
+
+  // les catégories, en pastilles sous le bouton sur téléphone
+  document.getElementById('heroCategories').innerHTML = CATEGORIES.map(c => `
+    <a href="${c.page}" style="--couleur-categorie:${c.couleur}"><i class="${c.icone}" aria-hidden="true"></i> ${c.nom}</a>`).join('');
+
   // les catégories
   document.getElementById('grilleCategories').innerHTML = CATEGORIES.map((c, i) => `
     <a href="${c.page}" class="carte-categorie apparition" style="--delai:${i * 0.08}s; --couleur-categorie:${c.couleur}">
@@ -58,16 +80,14 @@
   const choixZone = document.getElementById('choixZone');
   choixZone.innerHTML = '<option value="">Choisir ma commune...</option>' +
     CONFIG.zones.map(z => `<option value="${z.nom}">${z.nom}</option>`).join('');
-  const zoneMemorisee = lire('zone', '');
-  if (zoneMemorisee) choixZone.value = zoneMemorisee;
   function afficherZone() {
+    choixZone.value = lire('zone', '');
     const zone = CONFIG.zones.find(z => z.nom === choixZone.value);
     const resultat = document.getElementById('resultatZone');
     if (!zone) {
       resultat.innerHTML = `<p class="zone-astuce"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Nous livrons ${CONFIG.zones.length} communes d'Abidjan.</p>`;
       return;
     }
-    ecrire('zone', zone.nom);
     resultat.innerHTML = `
       <div class="zone-infos">
         <div><i class="fa-solid fa-coins" aria-hidden="true"></i><span>Frais</span><strong>${formaterPrix(zone.frais)}</strong></div>
@@ -75,7 +95,8 @@
       </div>
       <p class="zone-astuce"><i class="fa-solid fa-gift" aria-hidden="true"></i> Livraison offerte dès ${formaterPrix(CONFIG.livraisonGratuiteDes)} d'achat.</p>`;
   }
-  choixZone.addEventListener('change', afficherZone);
+  choixZone.addEventListener('change', () => choisirZone(choixZone.value));
+  document.addEventListener('zoneChange', afficherZone);
   afficherZone();
 
   // le code promo
@@ -104,6 +125,16 @@
     <li><span class="contact-icone"><i class="fa-solid fa-clock" aria-hidden="true"></i></span><span><small>Horaires</small>${CONFIG.horaires}</span></li>`;
 
   const formulaire = document.getElementById('formulaireContact');
+  // dès que le numéro WhatsApp est rempli dans donnees.js, un bouton remplace le formulaire
+  if (CONFIG.whatsapp) {
+    formulaire.outerHTML = `<div class="carte-formulaire contact-whatsapp">
+      <h3>Écris-nous sur WhatsApp</h3>
+      <p>Une question ou une commande spéciale : on te répond directement.</p>
+      <a class="bouton bouton-vert bouton-large" target="_blank" rel="noopener" href="https://wa.me/${CONFIG.whatsapp}"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Ouvrir WhatsApp</a>
+    </div>`;
+    observerApparitions();
+    return;
+  }
   formulaire.addEventListener('submit', e => {
     e.preventDefault();
     const nom = document.getElementById('contactNom');

@@ -126,16 +126,45 @@
 }
 .progression li.en-cours{ border-color: var(--rouge); color: var(--texte); }
 .progression li.en-cours span{ background: var(--rouge); color: #fff; }
-.progression li.faite{ border-color: var(--vert); color: var(--vert); }
+.progression li.faite{ border-color: var(--vert); color: var(--vert-texte); }
 .progression li.faite span{ background: var(--vert); color: #fff; }
-@media (max-width: 560px){ .progression li{ font-size: 0; justify-content: center; padding: 8px; } .progression li span{ font-size: .95rem; } }
+@media (max-width: 560px){
+  .progression{ gap: 6px; margin-bottom: 16px; }
+  .progression li{ flex-direction: column; gap: 4px; padding: 8px 4px; border-radius: 16px; font-size: .84rem; }
+}
+.progression b{ font-weight: 800; }
+.jauge-haut, .total-colle{ display: none; }
 
 .titre-etape{ display: flex; align-items: center; gap: 10px; margin-bottom: 18px; font-size: 1.5rem; outline: none; }
 .titre-etape i{ color: var(--orange); }
 .champ label small{ font-weight: 400; color: var(--texte-doux); }
 .navigation-etapes{ display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; padding-top: 18px; border-top: 1px solid var(--bordure); }
 .navigation-etapes .bouton-principal{ min-width: 200px; }
-@media (max-width: 520px){ .navigation-etapes{ flex-direction: column-reverse; } .navigation-etapes .bouton{ width: 100%; } }
+/* sur téléphone le total et le bouton restent collés en bas */
+@media (max-width: 760px){
+  .page-commande{ padding: 18px 0 90px; }
+  .jauge-haut:not(:empty){ display: block; margin-bottom: 16px; }
+  .page-commande .resume .jauge-livraison{ display: none; }
+  .navigation-etapes{
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 900;
+    align-items: center;
+    margin: 0;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    background: var(--surface);
+    border-top: 1px solid var(--bordure);
+    box-shadow: 0 -10px 24px -16px rgba(90,40,20,.5);
+  }
+  .total-colle{ display: flex; flex: 1; flex-direction: column; margin: 0; line-height: 1.2; }
+  .total-colle small{ color: var(--texte-doux); font-weight: 700; }
+  .total-colle strong{ font-family: var(--police-titre); font-size: 1.15rem; color: var(--rouge); }
+  .navigation-etapes .bouton-secondaire{ order: -1; width: 46px; padding: 0; }
+  .navigation-etapes .bouton-secondaire span{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .navigation-etapes .bouton-principal{ min-width: 0; min-height: 50px; padding-inline: 24px; }
+  .montant-bouton{ display: none; }
+  .page-commande ~ .pied-page{ padding-bottom: 76px; }
+}
 
 .choix-paiement{ display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; margin: 0 0 18px; padding: 0; border: none; }
 .option-paiement{
@@ -176,28 +205,18 @@
 .recapitulatif h3 i{ color: var(--orange); }
 .recapitulatif h3 .bouton-texte{ margin-left: auto; font-size: .88rem; }
 .recapitulatif p{ margin: 2px 0; }
-.delai{ color: var(--vert); font-weight: 800; }
+.delai{ color: var(--vert-texte); font-weight: 800; }
 
 .resume-lignes{ list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .resume-lignes li{ display: flex; gap: 10px; align-items: baseline; }
 .resume-lignes li > span:nth-child(2){ flex: 1; }
 .resume-lignes small{ display: block; color: var(--texte-doux); font-style: italic; }
 .resume-quantite{ font-weight: 800; color: var(--rouge); min-width: 28px; }
+.suivi-statut i{ color: var(--orange); }
 
 /* Le suivi */
 .suivi{ max-width: 860px; margin: 0 auto; }
 .suivi-merci{ text-align: center; margin-bottom: 10px; }
-.suivi-merci-icone{
-  width: 84px; height: 84px;
-  display: inline-flex; align-items: center; justify-content: center;
-  margin-bottom: 14px;
-  border-radius: 50%;
-  background: var(--vert);
-  color: #fff;
-  font-size: 2.4rem;
-  animation: rebond .8s var(--courbe);
-  box-shadow: 0 0 0 10px var(--vert-pale);
-}
 .suivi-merci h1{ font-size: clamp(1.7rem, 4vw, 2.4rem); }
 .suivi-merci p{ margin: 6px 0 0; color: var(--texte-doux); font-size: 1.1rem; }
 .suivi-numero{ text-align: center; color: var(--texte-doux); margin: 10px 0 26px; }
@@ -224,20 +243,43 @@
   border: 3px solid var(--bordure);
   font-size: 1.3rem;
 }
-.frise li.faite{ color: var(--vert); }
+.frise li.faite{ color: var(--vert-texte); }
 .frise li.faite .frise-icone{ background: var(--vert); border-color: var(--vert); color: #fff; }
 .frise li.en-cours{ color: var(--texte); }
 .frise li.en-cours .frise-icone{ background: var(--orange); border-color: var(--orange); color: #fff; animation: pulsation 1.6s ease-in-out infinite; }
 @keyframes pulsation{ 50%{ box-shadow: 0 0 0 10px rgba(247,127,0,.2); } }
-.suivi-statut{ text-align: center; font-weight: 800; color: var(--orange); margin: 0 0 24px; }
-.suivi-details{ display: grid; grid-template-columns: 1.2fr .8fr; gap: 24px; padding: 20px; border-radius: 18px; background: var(--fond-alt); }
-.suivi-details h2{ font-size: 1.1rem; margin: 0 0 10px; }
-.suivi-details h2:not(:first-child){ margin-top: 16px; }
-.suivi-details p{ margin: 0; }
-.suivi-details .totaux{ margin-top: 14px; }
+.suivi-statut{ text-align: center; font-weight: 800; color: var(--texte); margin: 0 0 24px; }
+
+/* le ticket : des bords dentelés comme un vrai reçu, il descend de la fente puis reçoit son tampon */
+.suivi-ouverture{ text-align: center; margin: 0 0 6px; font-weight: 700; }
+.ticket-fente{ max-width: 430px; margin: 0 auto; padding: 0 10px 16px; overflow: hidden; }
+.ticket{
+  --dent: 8px;
+  position: relative;
+  padding: 26px 24px 30px;
+  background: #FFF1E3;
+  color: #1C1412;
+  --texte-doux: #6B5B55; --texte: #1C1412; --rouge: #D62828; --bordure: #E3CDBA; --vert: #00754A;
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) top / calc(2 * var(--dent)) 51% repeat-x, conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--dent)) 51% repeat-x;
+  mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(2 * var(--dent)) 51% repeat-x, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--dent)) 51% repeat-x;
+}
+.ticket-entete{ text-align: center; }
+.ticket-entete img{ margin: 0 auto 4px; mix-blend-mode: multiply; }
+.ticket-entete p{ margin: 0; font-size: .9rem; color: var(--texte-doux); font-weight: 700; }
+.ticket-entete .ticket-numero{ margin-top: 6px; font-size: 1rem; color: var(--texte); }
+.ticket-lignes{ list-style: none; margin: 16px 0; padding: 14px 0; border-block: 2px dashed var(--bordure); display: grid; gap: 8px; }
+.ticket-lignes li{ display: flex; justify-content: space-between; gap: 14px; }
+.ticket-lignes strong{ white-space: nowrap; }
+.ticket-lignes small{ display: block; color: var(--texte-doux); font-style: italic; }
+.ticket, .totaux, .total-colle, .barre-panier{ font-variant-numeric: tabular-nums; }
+.ticket-livraison{ margin-top: 16px; padding: 14px 0 62px; border-top: 2px dashed var(--bordure); font-size: .92rem; }
+.ticket-livraison p{ margin: 0; }
+.tampon-ticket{ right: 24px; bottom: 40px; font-size: 1.25rem; mix-blend-mode: multiply; }
+.impression .ticket{ animation: imprime 1.1s .25s cubic-bezier(.3,.7,.3,1) both; }
+.impression .tampon-ticket{ animation: coupDeTampon .3s 1.4s cubic-bezier(.2,.8,.3,1) both; }
+@keyframes imprime{ from{ transform: translateY(-101%); } }
 .suivi-actions{ display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 24px 0 16px; }
 @media (max-width: 640px){
-  .suivi-details{ grid-template-columns: 1fr; }
   .frise li{ font-size: .75rem; }
   .frise-icone{ width: 46px; height: 46px; font-size: 1.05rem; }
   .frise li:not(:first-child)::before{ top: 21px; }

@@ -31,6 +31,12 @@
     return chiffres.replace(/(\d{2})(?=\d)/g, '$1 ').trim();
   }
 
+  // si le maquis est fermé, la cuisine commence à l'ouverture
+  function departCuisine() {
+    const etat = etatMaquis();
+    return etat.ouvert ? Date.now() : etat.reouverture;
+  }
+
   // Le formulaire
   function rendreFormulaire() {
     if (!Panier.lignes().length) {
@@ -47,15 +53,18 @@
       <h1 class="titre-page"><i class="fa-solid fa-lock" aria-hidden="true"></i> Finaliser ma commande</h1>
       <ol class="progression" aria-label="Étapes de la commande">
         ${ETAPES.map((nom, i) => `<li class="${i < etape ? 'faite' : i === etape ? 'en-cours' : ''}" ${i === etape ? 'aria-current="step"' : ''}>
-          <span>${i < etape ? '<i class="fa-solid fa-check" aria-hidden="true"></i>' : i + 1}</span>${nom}</li>`).join('')}
+          <span>${i < etape ? '<i class="fa-solid fa-check" aria-hidden="true"></i>' : i + 1}</span><b>${nom}</b></li>`).join('')}
       </ol>
+      ${etatMaquis().ouvert ? '' : `<p class="encart-info"><i class="fa-solid fa-clock" aria-hidden="true"></i> <span><strong>${etatMaquis().texte}.</strong> Tu peux commander maintenant : ta commande partira en cuisine à l'ouverture.</span></p>`}
+      <div class="jauge-haut">${etape < 2 ? htmlJauge(totaux) : ''}</div>
       <div class="grille-panier">
         <form class="carte-blanche formulaire-commande" id="formulaireCommande" novalidate>
           ${[htmlEtapeLivraison, htmlEtapePaiement, htmlEtapeConfirmation][etape]()}
           <div class="navigation-etapes">
-            ${etape > 0 ? '<button type="button" class="bouton bouton-secondaire" id="etapePrecedente"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Retour</button>' : `<a class="bouton bouton-secondaire" href="panier.html"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Panier</a>`}
+            <p class="total-colle">${htmlTotalColle(totaux)}</p>
+            ${etape > 0 ? '<button type="button" class="bouton bouton-secondaire" id="etapePrecedente"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> <span>Retour</span></button>' : `<a class="bouton bouton-secondaire" href="panier.html"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> <span>Panier</span></a>`}
             <button type="submit" class="bouton bouton-principal">
-              ${etape < 2 ? 'Continuer <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>' : `<i class="fa-solid fa-check" aria-hidden="true"></i> Confirmer · ${formaterPrix(totaux.total)}`}
+              ${etape < 2 ? 'Continuer <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>' : `<i class="fa-solid fa-check" aria-hidden="true"></i> Confirmer<span class="montant-bouton"> · ${formaterPrix(totaux.total)}</span>`}
             </button>
           </div>
         </form>
@@ -72,6 +81,10 @@
         </aside>
       </div>`;
     brancherFormulaire();
+  }
+
+  function htmlTotalColle(totaux) {
+    return `<small>${totaux.zone ? 'Total' : 'Total hors livraison'}</small><strong>${formaterPrix(totaux.total)}</strong>`;
   }
 
   function champ(id, libelle, contenu, aide = '') {
@@ -132,7 +145,7 @@
           <p><strong>${echapper(brouillon.nom)}</strong> · ${formaterTelephone(brouillon.telephone)}</p>
           <p>${echapper(brouillon.adresse)}, ${echapper(brouillon.commune)}</p>
           ${brouillon.instructions ? `<p class="note-ligne">« ${echapper(brouillon.instructions)} »</p>` : ''}
-          <p class="delai"><i class="fa-solid fa-stopwatch" aria-hidden="true"></i> Livraison estimée : ${zoneLivraison ? zoneLivraison.delai : '?'} min</p>
+          <p class="delai"><i class="fa-solid fa-stopwatch" aria-hidden="true"></i> Arrivée estimée ${fenetreArrivee(departCuisine(), zoneLivraison?.delai)}</p>
         </div>
         <div>
           <h3><i class="fa-solid fa-wallet" aria-hidden="true"></i> Paiement <button type="button" class="bouton-texte" data-aller-etape="1">Modifier</button></h3>
@@ -162,7 +175,7 @@
       verifier('telephone', !telephoneValide(brouillon.telephone) ? 'Numéro invalide : 10 chiffres, ex. 07 00 00 00 00.' : '');
       verifier('commune', !brouillon.commune ? 'Choisis ta commune.' : '');
       verifier('adresse', brouillon.adresse.length < 5 ? 'Donne une adresse ou un point de repère.' : '');
-      if (brouillon.commune) ecrire('zone', brouillon.commune);
+      if (brouillon.commune) choisirZone(brouillon.commune);
     } else if (etape === 1) {
       brouillon.paiement = document.querySelector('input[name="paiement"]:checked').value;
       if (brouillon.paiement !== 'especes') {
@@ -193,14 +206,19 @@
       document.getElementById('blocNumeroMobile').hidden = r.value === 'especes' && r.checked;
       if (r.checked) brouillon.paiement = r.value;
     }));
+    formulaire.addEventListener('change', validerEtapeSansErreur);
     const commune = document.getElementById('commune');
-    commune?.addEventListener('change', () => { brouillon.commune = commune.value; ecrire('zone', commune.value); majResume(); });
+    commune?.addEventListener('change', () => { brouillon.commune = commune.value; choisirZone(commune.value); majResume(); });
     const telephone = document.getElementById('telephone');
     telephone?.addEventListener('blur', () => { if (telephoneValide(telephone.value)) telephone.value = formaterTelephone(telephone.value); });
   }
 
   function validerEtapeSansErreur() {
-    if (etape === 1) brouillon.paiement = document.querySelector('input[name="paiement"]:checked')?.value || brouillon.paiement;
+    if (etape === 0) ['nom', 'telephone', 'commune', 'adresse', 'instructions'].forEach(id => { brouillon[id] = document.getElementById(id).value.trim(); });
+    if (etape === 1) {
+      brouillon.paiement = document.querySelector('input[name="paiement"]:checked')?.value || brouillon.paiement;
+      brouillon.numeroMobile = document.getElementById('numeroMobile').value.trim();
+    }
     ecrire('brouillonCommande', brouillon);
   }
 
@@ -210,6 +228,8 @@
     const jauge = document.querySelector('.resume .jauge-livraison');
     if (jauge) jauge.remove();
     ancien.outerHTML = htmlTotaux(totaux);
+    document.querySelector('.jauge-haut').innerHTML = etape < 2 ? htmlJauge(totaux) : '';
+    document.querySelector('.total-colle').innerHTML = htmlTotalColle(totaux);
   }
 
   function rendreEtSuivre() {
@@ -227,6 +247,7 @@
     const commande = {
       numero,
       date: Date.now(),
+      depart: departCuisine(),
       email: compte ? compte.email : null,
       lignes: Panier.lignes().map(l => ({ ...l, nom: trouverPlat(l.id).nom, prix: trouverPlat(l.id).prix })),
       nom: brouillon.nom,
@@ -249,7 +270,7 @@
     ecrire('brouillonCommande', { ...brouillon, instructions: '' });
     history.replaceState(null, '', `?numero=${numero}`);
     rendreSuivi(commande, true);
-    lancerConfettis();
+    window.setTimeout(lancerConfettis, 1700); // après l'impression du ticket
   }
 
   // Le suivi
@@ -258,17 +279,12 @@
     return `Bonjour ${CONFIG.nom} ! Commande ${commande.numero}\n${lignes}\nTotal : ${formaterPrix(commande.total)}\nLivraison : ${commande.adresse}, ${commande.commune}\nNom : ${commande.nom} - ${commande.telephone}`;
   }
 
-  function rendreSuivi(commande, nouvelle) {
-    const paiement = CONFIG.paiements.find(p => p.id === commande.paiement);
+  function htmlAvancement(commande) {
     const etapeActuelle = etapeCommande(commande);
-    zone.innerHTML = `
-      <section class="carte-blanche suivi" aria-labelledby="titreSuivi">
-        ${nouvelle ? `<div class="suivi-merci"><span class="suivi-merci-icone"><i class="fa-solid fa-check" aria-hidden="true"></i></span>
-          <h1 id="titreSuivi">Merci ${echapper(commande.nom.split(' ')[0])}, c'est validé !</h1>
-          <p>On est ensemble : ta commande part en cuisine.</p></div>`
-        : `<h1 id="titreSuivi" class="titre-page"><i class="fa-solid fa-motorcycle" aria-hidden="true"></i> Suivi de commande</h1>`}
-        <p class="suivi-numero">Commande <strong>${commande.numero}</strong> · ${new Date(commande.date).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' })}</p>
-
+    const depart = commande.depart || commande.date;
+    const statut = etapeActuelle === 3 ? '<i class="fa-solid fa-face-smile" aria-hidden="true"></i> Livrée. Bon appétit !'
+      : `<i class="fa-solid fa-stopwatch" aria-hidden="true"></i> Arrivée estimée ${fenetreArrivee(depart, commande.delai)}`;
+    return `
         <ol class="frise" aria-label="Avancement de la commande">
           ${ETAPES_SUIVI.map((e, i) => `
             <li class="${i < etapeActuelle ? 'faite' : i === etapeActuelle ? 'en-cours' : ''}" ${i === etapeActuelle ? 'aria-current="step"' : ''}>
@@ -276,29 +292,50 @@
               <span class="frise-nom">${e.nom}</span>
             </li>`).join('')}
         </ol>
-        <p class="suivi-statut" aria-live="polite">${etapeActuelle < 3 ? `<i class="fa-solid fa-stopwatch" aria-hidden="true"></i> Livraison estimée dans ${commande.delai || '30-45'} min` : '<i class="fa-solid fa-face-smile" aria-hidden="true"></i> Livrée. Bon appétit !'}</p>
+        ${depart > Date.now() ? `<p class="suivi-ouverture">Le maquis est fermé : ta commande part en cuisine à ${heureAbidjan(depart)}.</p>` : ''}
+        <p class="suivi-statut">${statut}</p>`;
+  }
 
-        <div class="suivi-details">
-          <div>
-            <h2>Articles</h2>
-            <ul class="resume-lignes">
-              ${commande.lignes.map(l => `<li><span class="resume-quantite">${l.quantite}×</span><span>${echapper(l.nom)}</span><strong>${formaterPrix(l.prix * l.quantite)}</strong></li>`).join('')}
+  // Le ticket de maquis, il s'imprime quand on valide et il reste sur le suivi
+  function htmlTicket(commande, nouvelle) {
+    const paiement = CONFIG.paiements.find(p => p.id === commande.paiement);
+    return `
+        <div class="ticket-fente ${nouvelle ? 'impression' : ''}">
+          <section class="ticket" aria-label="Ticket de la commande ${commande.numero}">
+            <header class="ticket-entete">
+              <img src="${chemin('res/leger/logo.webp')}" alt="${CONFIG.nom}" width="104" height="78">
+              <p>Le maquis livré chez toi</p>
+              <p class="ticket-numero">Commande <strong>${commande.numero}</strong></p>
+              <p>${new Date(commande.date).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Abidjan' })}</p>
+            </header>
+            <ul class="ticket-lignes">
+              ${commande.lignes.map(l => `<li><span>${l.quantite} × ${echapper(l.nom)}${l.note ? `<small>« ${echapper(l.note)} »</small>` : ''}</span><strong>${formaterPrix(l.prix * l.quantite)}</strong></li>`).join('')}
             </ul>
-            <dl class="totaux">
+            <dl class="totaux ticket-totaux">
               <div><dt>Sous-total</dt><dd>${formaterPrix(commande.sousTotal)}</dd></div>
               ${commande.remise ? `<div class="ligne-remise"><dt>Code ${commande.codePromo}</dt><dd>- ${formaterPrix(commande.remise)}</dd></div>` : ''}
-              <div><dt>Livraison</dt><dd>${commande.livraison ? formaterPrix(commande.livraison) : '<span class="offerte">Offerte</span>'}</dd></div>
+              <div><dt>Livraison · ${echapper(commande.commune)}</dt><dd>${commande.livraison ? formaterPrix(commande.livraison) : '<span class="offerte">Offerte</span>'}</dd></div>
               <div class="ligne-total-general"><dt>Total</dt><dd>${formaterPrix(commande.total)}</dd></div>
             </dl>
-          </div>
-          <div>
-            <h2>Livraison</h2>
-            <p><strong>${echapper(commande.nom)}</strong><br>${commande.telephone}<br>${echapper(commande.adresse)}, ${echapper(commande.commune)}</p>
-            <h2>Paiement</h2>
-            <p><i class="${paiement.icone}" aria-hidden="true"></i> ${paiement.nom}</p>
-          </div>
-        </div>
+            <div class="ticket-livraison">
+              <p><strong>${echapper(commande.nom)}</strong> · ${commande.telephone}</p>
+              <p>${echapper(commande.adresse)}, ${echapper(commande.commune)}</p>
+              <p>${paiement.nom}</p>
+            </div>
+            <span class="tampon tampon-ticket" aria-hidden="true">Chaud chaud !</span>
+          </section>
+        </div>`;
+  }
 
+  function rendreSuivi(commande, nouvelle) {
+    zone.innerHTML = `
+      <section class="carte-blanche suivi" aria-labelledby="titreSuivi">
+        ${nouvelle ? `<div class="suivi-merci">
+          <h1 id="titreSuivi" tabindex="-1">Merci ${echapper(commande.nom.split(' ')[0])}, c'est validé !</h1>
+          <p>On est ensemble : voici ton ticket.</p></div>`
+        : `<h1 id="titreSuivi" class="titre-page"><i class="fa-solid fa-motorcycle" aria-hidden="true"></i> Suivi de commande</h1>`}
+        <div id="avancement" aria-live="polite">${htmlAvancement(commande)}</div>
+        ${htmlTicket(commande, nouvelle)}
         <div class="suivi-actions">
           ${CONFIG.whatsapp ? `<a class="bouton bouton-vert" target="_blank" rel="noopener" href="https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(messageWhatsapp(commande))}"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Envoyer sur WhatsApp</a>` : ''}
           <button class="bouton bouton-principal" id="recommander"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Commander à nouveau</button>
@@ -306,14 +343,24 @@
         </div>
         <p class="encart-info"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> <span>Site de démonstration : le suivi avance automatiquement pour la démo.</span></p>
       </section>`;
+    if (nouvelle) {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      document.getElementById('titreSuivi').focus({ preventScroll: true });
+    }
 
     document.getElementById('recommander').addEventListener('click', () => {
       commande.lignes.forEach(l => { if (trouverPlat(l.id)) Panier.ajouter(l.id, l.quantite, l.note || ''); });
       toast('Articles ajoutés au panier', { action: { libelle: 'Voir', rappel: () => ouvrirTiroir() } });
     });
 
-    window.clearTimeout(minuteurSuivi);
-    if (etapeActuelle < 3) minuteurSuivi = window.setTimeout(() => rendreSuivi(commande, false), 15000);
+    // on met à jour seulement l'avancement, et seulement s'il a changé
+    window.clearInterval(minuteurSuivi);
+    let avant = etapeCommande(commande);
+    minuteurSuivi = window.setInterval(() => {
+      const maintenant = etapeCommande(commande);
+      if (maintenant !== avant) { avant = maintenant; document.getElementById('avancement').innerHTML = htmlAvancement(commande); }
+      if (maintenant === 3) window.clearInterval(minuteurSuivi);
+    }, 15000);
   }
 
   function lancerConfettis() {

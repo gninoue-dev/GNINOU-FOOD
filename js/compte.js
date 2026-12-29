@@ -158,7 +158,7 @@
       if (!bouton) return;
       const commande = Commandes.trouver(bouton.dataset.recommander);
       commande.lignes.forEach(l => { if (trouverPlat(l.id)) Panier.ajouter(l.id, l.quantite, l.note || ''); });
-      animerVersPanier(bouton);
+      sauterPanier();
       toast('Commande ajoutée au panier', { action: { libelle: 'Voir', rappel: () => ouvrirTiroir() } });
     });
 

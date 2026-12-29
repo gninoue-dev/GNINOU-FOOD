@@ -89,6 +89,17 @@ const Panier = {
   vider() {
     this.enregistrer([]);
   },
+  // les quantités affichées sur les cartes viennent d'ici, comme ça elles sont pareilles partout
+  quantiteDe(id) {
+    return this.lignes().filter(l => l.id === id).reduce((total, l) => total + l.quantite, 0);
+  },
+  // on enlève d'abord dans la ligne sans précision
+  retirerUn(id) {
+    const lignes = this.lignes();
+    let index = lignes.findIndex(l => l.id === id && !l.note);
+    if (index < 0) index = lignes.findIndex(l => l.id === id);
+    if (index >= 0) this.changerQuantite(index, lignes[index].quantite - 1);
+  },
   nombreArticles() {
     return this.lignes().reduce((total, l) => total + l.quantite, 0);
   },
@@ -111,9 +122,20 @@ function calculerTotaux(nomZone, codePromo) {
   return { sousTotal, pourcentage, remise, zone, gratuite, livraison, total: sousTotal - remise + livraison };
 }
 
+// la barre « plus que ... pour la livraison offerte »
+function htmlJauge(totaux) {
+  const achats = totaux.sousTotal - totaux.remise;
+  const reste = CONFIG.livraisonGratuiteDes - achats;
+  if (CONFIG.livraisonGratuiteDes <= 0 || reste <= 0) return '';
+  return `
+      <div class="jauge-livraison">
+        <p>Plus que <strong>${formaterPrix(reste)}</strong> pour la livraison offerte</p>
+        <span class="jauge"><span style="width:${Math.min(100, achats / CONFIG.livraisonGratuiteDes * 100)}%"></span></span>
+      </div>`;
+}
+
 // le bloc du total, pareil sur la page commande
 function htmlTotaux(totaux) {
-  const reste = CONFIG.livraisonGratuiteDes - (totaux.sousTotal - totaux.remise);
   return `
     <dl class="totaux">
       <div><dt>Sous-total</dt><dd>${formaterPrix(totaux.sousTotal)}</dd></div>
@@ -121,11 +143,7 @@ function htmlTotaux(totaux) {
       <div><dt>Livraison${totaux.zone ? ` · ${totaux.zone.nom}` : ''}</dt><dd>${!totaux.zone ? '<span class="a-choisir">Choisir la commune</span>' : totaux.gratuite ? '<span class="offerte">Offerte</span>' : formaterPrix(totaux.livraison)}</dd></div>
       <div class="ligne-total-general"><dt>Total</dt><dd>${formaterPrix(totaux.total)}</dd></div>
     </dl>
-    ${CONFIG.livraisonGratuiteDes > 0 && reste > 0 ? `
-      <div class="jauge-livraison">
-        <p>Plus que <strong>${formaterPrix(reste)}</strong> pour la livraison offerte</p>
-        <span class="jauge"><span style="width:${Math.min(100, (totaux.sousTotal - totaux.remise) / CONFIG.livraisonGratuiteDes * 100)}%"></span></span>
-      </div>` : ''}`;
+    ${htmlJauge(totaux)}`;
 }
 
 // Les favoris
@@ -211,18 +229,80 @@ const Commandes = {
   }
 };
 
-// le suivi est simulé : le statut avance selon le temps passé depuis la commande
+// Les heures. Abidjan est à l'heure UTC toute l'année, donc on lit l'heure UTC
+function minutesDuJour(texte) {
+  const [heures, minutes] = texte.split(':').map(Number);
+  return heures * 60 + minutes;
+}
+
+function heureCourte(minutes) {
+  const m = ((minutes % 1440) + 1440) % 1440;
+  return `${Math.floor(m / 60)} h${m % 60 ? ` ${String(m % 60).padStart(2, '0')}` : ''}`;
+}
+
+function heureAbidjan(date) {
+  const d = new Date(date);
+  return heureCourte(d.getUTCHours() * 60 + d.getUTCMinutes());
+}
+
+function etatMaquis(maintenant = Date.now()) {
+  const d = new Date(maintenant);
+  const minutes = d.getUTCHours() * 60 + d.getUTCMinutes();
+  const ouvre = minutesDuJour(CONFIG.ouverture.ouvre);
+  const derniere = minutesDuJour(CONFIG.ouverture.derniereCommande);
+  const ouvert = minutes >= ouvre && minutes < derniere;
+  // la prochaine ouverture, aujourd'hui ou demain
+  const jour = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+  const reouverture = jour + (minutes >= ouvre ? 1440 : 0) * 60000 + ouvre * 60000;
+  return {
+    ouvert,
+    reouverture,
+    texte: !ouvert ? `Fermé, on rouvre à ${heureCourte(ouvre)}`
+      : derniere - minutes <= 60 ? `Dernières commandes : ${heureCourte(derniere)}`
+      : `Ouvert jusqu'à ${heureCourte(minutesDuJour(CONFIG.ouverture.ferme))}`
+  };
+}
+
+function htmlStatutMaquis() {
+  const etat = etatMaquis();
+  return `<span class="statut-maquis ${etat.ouvert ? 'ouvert' : 'ferme'}">${etat.texte}</span>`;
+}
+
+// La commune choisie, la même sur tout le site
+function choisirZone(nom) {
+  ecrire('zone', nom);
+  document.dispatchEvent(new CustomEvent('zoneChange'));
+}
+
+function zoneChoisie() {
+  return CONFIG.zones.find(z => z.nom === lire('zone', '')) || null;
+}
+
+// le délai « 45-60 » devient deux nombres
+function bornesDelai(delai) {
+  const [min, max] = String(delai || '30-45').split('-').map(Number);
+  return { min, max: max || min };
+}
+
+// l'heure d'arrivée, calculée depuis l'heure de la commande (ou de l'ouverture si c'était fermé)
+function fenetreArrivee(depart, delai) {
+  const { min, max } = bornesDelai(delai);
+  return `entre ${heureAbidjan(depart + min * 60000)} et ${heureAbidjan(depart + max * 60000)}`;
+}
+
+// le suivi est simulé : le statut avance selon le temps passé et le délai de la commune
 const ETAPES_SUIVI = [
-  { nom: 'Commande reçue', icone: 'fa-solid fa-receipt', minutes: 0 },
-  { nom: 'En préparation', icone: 'fa-solid fa-fire-burner', minutes: 2 },
-  { nom: 'En route', icone: 'fa-solid fa-motorcycle', minutes: 15 },
-  { nom: 'Livrée', icone: 'fa-solid fa-house-circle-check', minutes: 35 }
+  { nom: 'Commande reçue', icone: 'fa-solid fa-receipt', part: 0 },
+  { nom: 'En préparation', icone: 'fa-solid fa-fire-burner', part: 0.05 },
+  { nom: 'En route', icone: 'fa-solid fa-motorcycle', part: 0.5 },
+  { nom: 'Livrée', icone: 'fa-solid fa-house-circle-check', part: 1 }
 ];
 
 function etapeCommande(commande) {
-  const minutes = (Date.now() - commande.date) / 60000;
+  const { min, max } = bornesDelai(commande.delai);
+  const avancement = (Date.now() - (commande.depart || commande.date)) / 60000 / ((min + max) / 2);
   let etape = 0;
-  ETAPES_SUIVI.forEach((e, i) => { if (minutes >= e.minutes) etape = i; });
+  ETAPES_SUIVI.forEach((e, i) => { if (avancement >= e.part) etape = i; });
   return etape;
 }
 
@@ -283,12 +363,44 @@ function htmlTags(plat) {
     `<span class="pastille pastille-${t}"><i class="${TAGS[t].icone}" aria-hidden="true"></i> ${TAGS[t].nom}</span>`).join('');
 }
 
+// une seule pastille par carte, la plus importante ; la fiche les montre toutes
+function htmlPastilleCarte(plat) {
+  const tag = ['alcool', 'epice', 'vegetarien'].find(t => plat.tags.includes(t));
+  return tag ? `<span class="pastille pastille-${tag} pastille-carte"><i class="${TAGS[tag].icone}" aria-hidden="true"></i> ${TAGS[tag].nom}</span>` : '';
+}
+
+// « Ajouter », ou moins / quantité / plus quand le plat est déjà dans le panier
+function htmlAjout(plat) {
+  const quantite = Panier.quantiteDe(plat.id);
+  const nom = echapper(plat.nom);
+  if (!quantite) {
+    return `<button class="bouton bouton-principal bouton-ajouter" data-ajouter="${plat.id}" aria-label="Ajouter ${nom} au panier">
+      <i class="fa-solid fa-plus" aria-hidden="true"></i> <span>Ajouter</span></button>`;
+  }
+  return `<div class="quantite quantite-carte" role="group" aria-label="Quantité de ${nom}">
+      <button data-enlever="${plat.id}" aria-label="Enlever un ${nom}"><i class="fa-solid fa-minus" aria-hidden="true"></i></button>
+      <output>${quantite}</output>
+      <button data-ajouter="${plat.id}" aria-label="Ajouter un ${nom}"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+    </div>`;
+}
+
+// on refait seulement les boutons, et le clavier reste sur le bon
+function majAjouts() {
+  document.querySelectorAll('[data-ajout]').forEach(zone => {
+    const avaitFocus = zone.contains(document.activeElement);
+    const enlevait = avaitFocus && document.activeElement.hasAttribute('data-enlever');
+    zone.innerHTML = htmlAjout(trouverPlat(zone.dataset.ajout));
+    if (avaitFocus) (enlevait && zone.querySelector('[data-enlever]') || zone.querySelector('[data-ajouter]')).focus();
+  });
+}
+
 function htmlCartePlat(plat) {
   const favori = Favoris.contient(plat.id);
   return `
     <article class="carte-plat" data-id="${plat.id}">
       <button class="carte-plat-visuel" data-voir="${plat.id}" aria-label="Voir le détail : ${echapper(plat.nom)}">
         ${htmlVisuelPlat(plat)}
+        ${htmlPastilleCarte(plat)}
         <span class="carte-plat-loupe" aria-hidden="true"><i class="fa-solid fa-eye"></i> Détails</span>
       </button>
       <button class="bouton-favori ${favori ? 'actif' : ''}" data-favori="${plat.id}" aria-pressed="${favori}"
@@ -296,15 +408,12 @@ function htmlCartePlat(plat) {
         <i class="fa-${favori ? 'solid' : 'regular'} fa-heart" aria-hidden="true"></i>
       </button>
       <div class="carte-plat-corps">
-        <div class="carte-plat-tags">${htmlTags(plat)}</div>
         <h3 class="carte-plat-nom">${echapper(plat.nom)}</h3>
-        <p class="carte-plat-description">${echapper(plat.description)}</p>
         <div class="carte-plat-pied">
           <span class="prix">${formaterPrix(plat.prix)}</span>
-          <button class="bouton bouton-principal bouton-ajouter" data-ajouter="${plat.id}">
-            <i class="fa-solid fa-plus" aria-hidden="true"></i> <span>Ajouter</span>
-          </button>
+          <div class="carte-plat-ajout" data-ajout="${plat.id}">${htmlAjout(plat)}</div>
         </div>
+        <p class="carte-plat-description">${echapper(plat.description)}</p>
       </div>
     </article>`;
 }
@@ -320,7 +429,7 @@ function injecterEntete() {
   entete.innerHTML = `
     <div class="entete-conteneur">
       <a href="${chemin('index.html')}" class="logo" aria-label="GNINOU_FOOD, accueil">
-        <img src="${chemin('res/logo.png')}" alt="GNINOU_FOOD" width="736" height="552">
+        <img src="${chemin('res/leger/logo.webp')}" alt="GNINOU_FOOD" width="736" height="552">
       </a>
 
       <nav class="nav-principale" id="navPrincipale" aria-label="Navigation principale">
@@ -339,6 +448,7 @@ function injecterEntete() {
         </div>
         ${lien('index.html#livraison', '<i class="fa-solid fa-motorcycle" aria-hidden="true"></i> Livraison', 'livraison')}
         ${lien('index.html#contact', '<i class="fa-solid fa-envelope" aria-hidden="true"></i> Contact', 'contact')}
+        <div class="nav-outils" id="navOutils"></div>
       </nav>
 
       <div class="recherche" role="search">
@@ -376,7 +486,7 @@ function injecterPiedDePage() {
   pied.innerHTML = `
     <div class="pied-conteneur">
       <div class="pied-marque">
-        <img src="${chemin('res/logo.png')}" alt="GNINOU_FOOD" class="pied-logo" width="736" height="552" loading="lazy">
+        <img src="${chemin('res/leger/logo.webp')}" alt="GNINOU_FOOD" class="pied-logo" width="736" height="552" loading="lazy">
         <p>${CONFIG.slogan}.</p>
       </div>
       <div>
@@ -433,6 +543,23 @@ function majEntete() {
   lienCompte.title = lienCompte.getAttribute('aria-label');
 }
 
+// sur téléphone la recherche, le compte et le thème passent dans le menu, l'en-tête tient sur une ligne
+function rangerEntete() {
+  const petit = window.matchMedia('(max-width: 640px)');
+  const outils = document.getElementById('navOutils');
+  const nav = document.getElementById('navPrincipale');
+  const actions = document.querySelector('.actions-entete');
+  const recherche = document.querySelector('.entete .recherche');
+  const compte = document.getElementById('lienCompte');
+  const theme = document.getElementById('boutonTheme');
+  const ranger = () => {
+    if (petit.matches) { nav.prepend(recherche); outils.append(compte, theme); }
+    else { actions.before(recherche); actions.prepend(theme, compte); }
+  };
+  ranger();
+  petit.addEventListener('change', ranger);
+}
+
 function brancherEntete() {
   const entete = document.getElementById('entete');
   const surDefilement = () => entete.classList.toggle('reduit', window.scrollY > 30);
@@ -445,6 +572,7 @@ function brancherEntete() {
   const ouvrirNav = ouvert => {
     nav.classList.toggle('ouvert', ouvert);
     burger.setAttribute('aria-expanded', ouvert);
+    burger.setAttribute('aria-label', ouvert ? 'Fermer le menu' : 'Ouvrir le menu');
     burger.innerHTML = `<i class="fa-solid ${ouvert ? 'fa-xmark' : 'fa-bars'}" aria-hidden="true"></i>`;
     document.body.classList.toggle('nav-ouverte', ouvert);
   };
@@ -532,6 +660,15 @@ function brancherRecherche() {
   liste.addEventListener('click', e => { if (e.target.closest('[data-voir]')) fermer(); });
 }
 
+// avec la touche Tab on reste dans la fenêtre ouverte
+function garderFocus(e, boite) {
+  if (e.key !== 'Tab') return;
+  const focusables = [...boite.querySelectorAll('button, a[href], input, textarea')];
+  const premier = focusables[0], dernier = focusables[focusables.length - 1];
+  if (e.shiftKey && document.activeElement === premier) { e.preventDefault(); dernier.focus(); }
+  else if (!e.shiftKey && document.activeElement === dernier) { e.preventDefault(); premier.focus(); }
+}
+
 // La fenêtre d'un plat
 let elementAvantModale = null;
 
@@ -540,7 +677,9 @@ function ouvrirFichePlat(id) {
   if (!plat) return;
   const categorie = trouverCategorie(plat.categorie);
   const similaires = PLATS.filter(p => p.categorie === plat.categorie && p.id !== plat.id).slice(0, 3);
-  elementAvantModale = document.activeElement;
+  const accord = trouverPlat(ACCORDS[plat.id] || ACCORDS_CATEGORIE[plat.categorie]);
+  const dejaPris = Panier.quantiteDe(plat.id);
+  if (!document.getElementById('modalePlat')?.contains(document.activeElement)) elementAvantModale = document.activeElement;
 
   let modale = document.getElementById('modalePlat');
   if (!modale) {
@@ -554,12 +693,7 @@ function ouvrirFichePlat(id) {
     modale.addEventListener('click', e => { if (e.target === modale || e.target.closest('[data-fermer]')) fermerFichePlat(); });
     modale.addEventListener('keydown', e => {
       if (e.key === 'Escape') fermerFichePlat();
-      if (e.key === 'Tab') {
-        const focusables = [...modale.querySelectorAll('button, a[href], input, textarea')];
-        const premier = focusables[0], dernier = focusables[focusables.length - 1];
-        if (e.shiftKey && document.activeElement === premier) { e.preventDefault(); dernier.focus(); }
-        else if (!e.shiftKey && document.activeElement === dernier) { e.preventDefault(); premier.focus(); }
-      }
+      garderFocus(e, modale);
     });
   }
 
@@ -576,6 +710,7 @@ function ouvrirFichePlat(id) {
         <p class="fiche-description">${echapper(plat.description)}</p>
         ${plat.tags.includes('alcool') ? '<p class="fiche-alerte"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Vente d\'alcool interdite aux moins de 18 ans. L\'abus d\'alcool est dangereux pour la santé.</p>' : ''}
         <p class="fiche-prix" id="fichePrix">${formaterPrix(plat.prix)}</p>
+        ${dejaPris ? `<p class="fiche-deja"><i class="fa-solid fa-basket-shopping" aria-hidden="true"></i> Déjà ${dejaPris} dans ton panier</p>` : ''}
         <label class="fiche-label" for="ficheNote">Une précision ? <small>(facultatif)</small></label>
         <textarea id="ficheNote" rows="2" maxlength="120" placeholder="Ex. : sans piment, bien chaud..."></textarea>
         <div class="fiche-actions">
@@ -588,6 +723,12 @@ function ouvrirFichePlat(id) {
             <i class="fa-solid fa-basket-shopping" aria-hidden="true"></i> Ajouter · <span id="ficheTotal">${formaterPrix(plat.prix)}</span>
           </button>
         </div>
+        ${accord ? `
+          <div class="fiche-accord">
+            ${htmlVisuelPlat(accord, 'fiche-accord-visuel')}
+            <span><small>Ça va avec</small><strong>${echapper(accord.nom)}</strong><b>${formaterPrix(accord.prix)}</b></span>
+            <div data-ajout="${accord.id}">${htmlAjout(accord)}</div>
+          </div>` : ''}
         ${similaires.length ? `
           <h3 class="fiche-similaires-titre">Dans la même catégorie</h3>
           <div class="fiche-similaires">
@@ -612,7 +753,7 @@ function ouvrirFichePlat(id) {
   modale.querySelector('#ficheAjouter').addEventListener('click', e => {
     const note = modale.querySelector('#ficheNote').value.trim();
     Panier.ajouter(plat.id, quantite, note);
-    animerVersPanier(modale.querySelector('.fiche-visuel'));
+    animerVersPanier(modale.querySelector('.fiche-visuel'), plat);
     toast(`${quantite} × ${echapper(plat.nom)} ajouté${quantite > 1 ? 's' : ''} au panier`, {
       action: { libelle: 'Voir le panier', rappel: () => ouvrirTiroir() }
     });
@@ -632,25 +773,76 @@ function fermerFichePlat() {
   if (elementAvantModale && document.contains(elementAvantModale)) elementAvantModale.focus();
 }
 
-// une petite image du plat vole jusqu'au panier
-function animerVersPanier(source) {
+// Le geste du maquis : le tampon « Chaud chaud ! », puis l'assiette glisse jusqu'au panier
+// et le compteur saute à son arrivée. Une seule chose bouge à la fois.
+function sauterPanier() {
   const cible = document.getElementById('boutonPanier');
   cible.classList.remove('rebond');
   void cible.offsetWidth;
   cible.classList.add('rebond');
-  if (mouvementReduit || !source) return;
-  const depart = source.getBoundingClientRect();
-  const arrivee = cible.getBoundingClientRect();
-  const volant = document.createElement('div');
-  volant.className = 'volant-panier';
-  volant.innerHTML = '<i class="fa-solid fa-bowl-food" aria-hidden="true"></i>';
-  volant.style.left = `${depart.left + depart.width / 2 - 22}px`;
-  volant.style.top = `${depart.top + depart.height / 2 - 22}px`;
-  document.body.appendChild(volant);
-  volant.animate([
-    { transform: 'translate(0,0) scale(1)', opacity: 1 },
-    { transform: `translate(${arrivee.left - depart.left - depart.width / 2 + 22}px, ${arrivee.top - depart.top - depart.height / 2 + 4}px) scale(.3)`, opacity: .6 }
-  ], { duration: 700, easing: 'cubic-bezier(.5,-0.3,.7,1)' }).onfinish = () => volant.remove();
+}
+
+function tamponner(visuel) {
+  visuel.querySelector('.tampon')?.remove();
+  const tampon = document.createElement('span');
+  tampon.className = 'tampon tampon-carte';
+  tampon.setAttribute('aria-hidden', 'true');
+  tampon.textContent = 'Chaud chaud !';
+  visuel.appendChild(tampon);
+  window.setTimeout(() => tampon.remove(), 1300);
+}
+
+function animerVersPanier(source, plat) {
+  if (mouvementReduit || !source || !plat) { sauterPanier(); return; }
+  const visuel = source.querySelector('.carte-plat-visuel') || source;
+  // un soda ou un gâteau n'est pas « chaud chaud »
+  const chaud = ['local', 'etranger'].includes(plat.categorie) && visuel.matches('.carte-plat-visuel');
+  if (chaud) tamponner(visuel);
+  const depart = visuel.getBoundingClientRect();
+  const arrivee = document.getElementById('boutonPanier').getBoundingClientRect();
+  const x = arrivee.left + arrivee.width / 2 - (depart.left + depart.width / 2);
+  const y = arrivee.top + arrivee.height / 2 - (depart.top + depart.height / 2);
+  // une boîte avance de côté et l'autre monte, ça donne une courbe
+  const boite = document.createElement('div');
+  boite.className = 'assiette-volante';
+  boite.style.left = `${depart.left + depart.width / 2 - 36}px`;
+  boite.style.top = `${depart.top + depart.height / 2 - 36}px`;
+  boite.innerHTML = `<img src="${cheminImage(plat.image)}" alt="">`;
+  document.body.appendChild(boite);
+  const reglage = { duration: 620, delay: chaud ? 260 : 0, fill: 'both' };
+  boite.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${x}px)` }], { ...reglage, easing: 'cubic-bezier(.2,.7,.4,1)' });
+  boite.firstElementChild.animate([
+    { transform: 'translateY(0) scale(1)', opacity: chaud ? 0 : 1, offset: 0 },
+    { opacity: 1, offset: 0.05 },
+    { transform: `translateY(${y}px) scale(.35)`, opacity: 1, offset: 1 }
+  ], { ...reglage, easing: 'cubic-bezier(.5,0,.8,.6)' }).onfinish = () => { boite.remove(); sauterPanier(); };
+}
+
+// La barre du bas sur téléphone, dès qu'il y a un article
+function creerBarrePanier() {
+  if (['panier', 'commande'].includes(document.body.dataset.page)) return;
+  const barre = document.createElement('button');
+  barre.className = 'barre-panier';
+  barre.id = 'barrePanier';
+  barre.hidden = true;
+  document.body.appendChild(barre);
+  barre.addEventListener('click', ouvrirTiroir);
+  // on la cache quand le clavier du téléphone est ouvert
+  const ecrit = el => el instanceof Element && el.matches('textarea, input:not([type="range"]):not([type="checkbox"]):not([type="radio"])');
+  document.addEventListener('focusin', e => document.body.classList.toggle('clavier-ouvert', ecrit(e.target)));
+  document.addEventListener('focusout', () => document.body.classList.remove('clavier-ouvert'));
+}
+
+function majBarrePanier() {
+  const barre = document.getElementById('barrePanier');
+  if (!barre) return;
+  const nombre = Panier.nombreArticles();
+  barre.hidden = nombre === 0;
+  document.body.classList.toggle('avec-barre', nombre > 0);
+  const totaux = calculerTotaux(lire('zone', ''), lire('promo', ''));
+  barre.innerHTML = `
+    <span><strong>${nombre} article${nombre > 1 ? 's' : ''} · ${formaterPrix(totaux.sousTotal)}</strong><small>${totaux.gratuite ? 'livraison offerte' : 'livraison en plus'}</small></span>
+    <span class="barre-panier-action">Voir le panier <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>`;
 }
 
 // Le panier qui sort du côté
@@ -680,7 +872,7 @@ function creerTiroir() {
     if (bouton.dataset.action === 'plus') Panier.changerQuantite(index, ligne.quantite + 1);
     if (bouton.dataset.action === 'moins') Panier.changerQuantite(index, ligne.quantite - 1);
   });
-  tiroir.addEventListener('keydown', e => { if (e.key === 'Escape') fermerTiroir(); });
+  tiroir.addEventListener('keydown', e => { if (e.key === 'Escape') fermerTiroir(); garderFocus(e, tiroir); });
   document.getElementById('boutonPanier').addEventListener('click', ouvrirTiroir);
 }
 
@@ -726,6 +918,7 @@ function rendreTiroir() {
       </div>` : ''}
     <p class="tiroir-total"><span>Sous-total</span><strong>${formaterPrix(sousTotal)}</strong></p>
     <a class="bouton bouton-principal bouton-large" href="${chemin('Outils_site/commande.html')}"><i class="fa-solid fa-check" aria-hidden="true"></i> Commander</a>
+    ${etatMaquis().ouvert ? '' : `<p class="note-ferme">${etatMaquis().texte}. Tu peux déjà préparer ta commande.</p>`}
     <a class="bouton bouton-secondaire bouton-large" href="${chemin('Outils_site/panier.html')}">Voir le panier détaillé</a>`;
 }
 
@@ -755,17 +948,15 @@ function brancherActionsGlobales() {
     const ajouter = e.target.closest('[data-ajouter]');
     if (ajouter) {
       const plat = trouverPlat(ajouter.dataset.ajouter);
+      const premier = Panier.quantiteDe(plat.id) === 0;
+      const carte = ajouter.closest('.carte-plat');
       Panier.ajouter(plat.id, 1);
-      animerVersPanier(ajouter.closest('.carte-plat') || ajouter);
-      ajouter.classList.add('ajoute');
-      ajouter.querySelector('span').textContent = 'Ajouté';
-      window.setTimeout(() => {
-        ajouter.classList.remove('ajoute');
-        ajouter.querySelector('span').textContent = 'Ajouter';
-      }, 1200);
-      toast(`${echapper(plat.nom)} ajouté au panier`, { action: { libelle: 'Voir', rappel: () => ouvrirTiroir() } });
+      // la grande animation seulement au premier ajout, après le compteur saute juste
+      if (premier && carte) animerVersPanier(carte, plat); else sauterPanier();
       return;
     }
+    const enlever = e.target.closest('[data-enlever]');
+    if (enlever) { Panier.retirerUn(enlever.dataset.enlever); return; }
     const voir = e.target.closest('[data-voir]');
     if (voir) { ouvrirFichePlat(voir.dataset.voir); return; }
     const favori = e.target.closest('[data-favori]');
@@ -780,10 +971,10 @@ function brancherActionsGlobales() {
     }
   });
 
-  document.addEventListener('panierChange', () => { majEntete(); rendreTiroir(); });
+  document.addEventListener('panierChange', () => { majEntete(); rendreTiroir(); majAjouts(); majBarrePanier(); });
   // si le site est ouvert dans deux onglets, le panier reste pareil dans les deux
   window.addEventListener('storage', e => {
-    if (e.key === 'gf.panier') { majEntete(); rendreTiroir(); document.dispatchEvent(new CustomEvent('panierChangeExterne')); }
+    if (e.key === 'gf.panier') { majEntete(); rendreTiroir(); majAjouts(); majBarrePanier(); document.dispatchEvent(new CustomEvent('panierChangeExterne')); }
   });
 }
 
@@ -815,10 +1006,14 @@ function observerApparitions(racine = document) {
   injecterEntete();
   injecterPiedDePage();
   creerTiroir();
+  creerBarrePanier();
+  rangerEntete();
   brancherEntete();
   brancherRecherche();
   brancherActionsGlobales();
   appliquerTheme(document.documentElement.dataset.theme);
   majEntete();
+  majBarrePanier();
+  document.addEventListener('zoneChange', majBarrePanier);
   observerApparitions();
 })();

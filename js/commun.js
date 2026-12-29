@@ -326,12 +326,9 @@ function avancementCommande(commande) {
   return Math.max(0, Math.min(1, part));
 }
 
+// l'heure promise au client : elle ne change pas, même si la démo va plus vite
 function texteArrivee(commande) {
-  const r = commande.rythme;
-  if (r && r.pause) return 'Démo en pause';
-  if (r && r.duree === DUREE_DEMO) return 'Démo accélérée : tout le trajet en une minute';
-  const depart = r ? r.depuis - r.base * r.duree : commande.depart || commande.date;
-  return `Arrivée estimée ${fenetreArrivee(depart, commande.delai)}`;
+  return `Arrivée estimée ${fenetreArrivee(commande.depart || commande.date, commande.delai)}`;
 }
 
 // la note du repas, toujours écrite aussi en mots

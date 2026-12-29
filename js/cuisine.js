@@ -46,10 +46,11 @@
     empreinte = nouvelle;
     const livrees = commandes.filter(x => x.etape === 3);
     const enCours = commandes.length - livrees.length;
+    const dont = liste => { const n = liste.filter(x => x.c.exemple).length; return n ? `, dont ${n} exemple${n > 1 ? 's' : ''}` : ''; };
     const moyenne = commandes.length ? Math.round(commandes.reduce((t, { c }) => t + (bornesDelai(c.delai).min + bornesDelai(c.delai).max) / 2, 0) / commandes.length) : 0;
     document.getElementById('compteursCuisine').innerHTML = `
-      <div><dd>${enCours}</dd><dt>en cours</dt></div>
-      <div><dd>${livrees.length}</dd><dt>livrée${livrees.length > 1 ? 's' : ''} dans la démo</dt></div>
+      <div><dd>${enCours}</dd><dt>en cours${dont(commandes.filter(x => x.etape < 3))}</dt></div>
+      <div><dd>${livrees.length}</dd><dt>livrée${livrees.length > 1 ? 's' : ''}${dont(livrees)}</dt></div>
       <div><dd>${moyenne} min</dd><dt>temps moyen simulé</dt></div>`;
     zone.innerHTML = `
       <div class="colonnes-cuisine">

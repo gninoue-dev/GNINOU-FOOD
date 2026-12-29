@@ -287,7 +287,7 @@
 }
 
 /* des confettis aux couleurs du drapeau quand la commande est passée */
-.confettis{ position: fixed; inset: 0; z-index: 4500; pointer-events: none; overflow: hidden; }
+.confettis{ position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
 .confettis span{
   position: absolute;
   top: -20px;
@@ -339,7 +339,7 @@
 .carte-nom{ font: 800 15px var(--police-titre); fill: var(--texte); text-anchor: middle; paint-order: stroke; stroke: var(--terre); stroke-width: 4px; stroke-linejoin: round; }
 .carte-moto{ transition: transform .9s var(--courbe); }
 .carte-moto circle{ fill: #D62828; stroke: #fff; stroke-width: 3; }
-.carte-moto .carte-icone{ font-size: 16px; }
+.carte-moto .carte-icone{ font-size: 19px; }
 .carte-bloc figcaption{ margin: 8px 0 12px; color: var(--texte-doux); font-size: .88rem; font-weight: 700; }
 
 /* le ticket attend d'être vu pour s'imprimer */
@@ -352,10 +352,29 @@
 .note-repas h2{ font-size: 1.35rem; }
 .note-repas p{ margin: 8px 0; color: var(--texte-doux); font-weight: 700; font-size: .92rem; }
 .choix-piments{ display: flex; justify-content: center; gap: 6px; margin-top: 10px; }
-.choix-piments button{ width: 54px; padding: 8px 0 4px; border: 2px solid var(--bordure); border-radius: 14px; background: var(--surface); color: var(--texte-doux); font-weight: 800; cursor: pointer; transition: transform .15s var(--courbe); }
-.choix-piments i{ display: block; font-size: 1.5rem; }
-.choix-piments button:hover, .choix-piments button:has(~ button:hover){ border-color: var(--rouge); color: var(--rouge); }
+.choix-piments button{ width: 62px; padding: 8px 0 4px; border: 2px solid var(--bordure); border-radius: 14px; background: var(--surface); color: var(--texte-doux); font-weight: 800; cursor: pointer; transition: transform .15s var(--courbe); }
+.choix-piments i{ display: block; margin-bottom: 2px; font-size: 1.95rem; color: var(--rouge); }
+.choix-piments button:hover, .choix-piments button:has(~ button:hover){ border-color: var(--rouge); background: var(--rouge-pale); color: var(--rouge); }
 .choix-piments button:active{ transform: scale(.94); }
 .note-donnee{ margin: 0 0 20px; text-align: center; font-weight: 700; }
 @media (max-width: 820px){ .suivi-grille{ grid-template-columns: 1fr; } }
 @media (max-width: 640px){ .carte-bloc{ margin: 0 -12px; } .carte-nom{ font-size: 17px; } .choix-piments button{ flex: 1; width: auto; } }
+
+.suivi{ position: relative; isolation: isolate; }
+.suivi-statut small{ display: block; color: var(--texte-doux); font-size: .88rem; font-weight: 700; }
+
+/* sur un petit ordinateur portable, toute la carte tient dans l'écran */
+@media (min-width: 821px) and (max-height: 860px){
+  .page-commande{ padding-top: 14px; }
+  .suivi{ padding-top: 14px; }
+  .suivi-merci{ display: flex; align-items: baseline; justify-content: center; gap: 16px; margin-bottom: 8px; }
+  .suivi-merci h1, .suivi .titre-page{ font-size: 1.7rem; margin-bottom: 8px; }
+  .suivi-merci h1{ margin-bottom: 0; }
+  .frise{ margin-bottom: 8px; }
+  .frise li{ flex-direction: row; justify-content: center; gap: 8px; }
+  .frise li:not(:first-child)::before{ display: none; }
+  .frise-icone{ width: 36px; height: 36px; font-size: .95rem; }
+  .suivi-statut{ margin-bottom: 8px; }
+  .suivi-statut small{ display: inline; margin-left: 10px; }
+  .carte-suivi{ width: auto; max-width: 100%; height: calc(100vh - 290px); min-height: 260px; margin: 0 auto; }
+}

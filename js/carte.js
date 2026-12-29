@@ -50,7 +50,7 @@ function creerCarte(conteneur, commune) {
   // les noms : celui de l'arrivée à l'opposé du maquis, sur le côté s'il est trop près du bord
   const plusHaut = arrivee[1] <= MAQUIS[1];
   const surLeCote = arrivee[1] < 40 || arrivee[1] > 250;
-  const nomArrivee = surLeCote ? 'x="20" y="5" style="text-anchor:start"' : `y="${plusHaut ? -20 : 31}"`;
+  const nomArrivee = surLeCote ? 'x="25" y="5" style="text-anchor:start"' : `y="${plusHaut ? -25 : 36}"`;
   conteneur.innerHTML = `
     <svg class="carte-suivi" viewBox="${cadre.join(' ')}" style="--k:${k}" role="img" aria-label="Schéma d'Abidjan : du maquis à ${echapper(commune)}">
       <defs>
@@ -80,14 +80,14 @@ function creerCarte(conteneur, commune) {
       <g transform="translate(${MAQUIS.join(' ')}) scale(${k})">
         <circle r="13" class="carte-maquis"/>
         <text class="carte-icone" y="4.5">&#xf2e7;</text>
-        <text y="${plusHaut ? 31 : -20}" class="carte-nom">Le maquis</text>
+        <text y="${plusHaut ? 36 : -25}" class="carte-nom">Le maquis</text>
       </g>
       <g transform="translate(${arrivee.join(' ')}) scale(${k})">
         <circle r="13" class="carte-arrivee"/>
         <text class="carte-icone" y="4.5">&#xf015;</text>
         <text ${nomArrivee} class="carte-nom">${echapper(commune)}</text>
       </g>
-      <g class="carte-moto"><g transform="scale(${k})"><circle r="17"/><text class="carte-icone" y="6">&#xf21c;</text></g></g>
+      <g class="carte-moto"><g transform="scale(${k})"><circle r="20"/><text class="carte-icone" y="7">&#xf21c;</text></g></g>
     </svg>`;
   const trajet = conteneur.querySelector('.carte-trajet');
   const parcouru = conteneur.querySelector('.carte-parcouru');

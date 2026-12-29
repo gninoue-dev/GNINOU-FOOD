@@ -29,6 +29,10 @@ python3 -m http.server 8000
 
 Puis ouvrir http://localhost:8000.
 
+## Avant d'envoyer une nouvelle version
+
+`sh version.sh` ajoute un numéro de version aux fichiers CSS et JavaScript, pour que les visiteurs ne gardent pas l'ancienne copie.
+
 ## Modifier le contenu
 
 Tout se règle dans `js/donnees.js` :

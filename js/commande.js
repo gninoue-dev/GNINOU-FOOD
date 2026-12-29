@@ -328,7 +328,7 @@
             </li>`).join('')}
         </ol>
         ${depart > Date.now() ? `<p class="suivi-ouverture">Le maquis est fermé : ta commande part en cuisine à ${heureAbidjan(depart)}.</p>` : ''}
-        <p class="suivi-statut">${statut}</p>`;
+        <p class="suivi-statut">${statut}${etapeActuelle < 3 && commande.rythme && commande.rythme.duree === DUREE_DEMO ? `<small>${commande.rythme.pause ? 'Démo en pause' : 'Démo accélérée, une minute'}</small>` : ''}</p>`;
   }
 
   // Le ticket de maquis, il s'imprime quand on valide et il reste sur le suivi
@@ -366,7 +366,7 @@
     zone.innerHTML = `
       <section class="carte-blanche suivi" aria-labelledby="titreSuivi">
         ${nouvelle ? `<div class="suivi-merci">
-          <h1 id="titreSuivi" tabindex="-1">Merci ${echapper(commande.nom.split(' ')[0])}, c'est validé !</h1>
+          <h1 id="titreSuivi" tabindex="-1">Merci ${echapper(commande.nom.split(' ')[0])}, c'est validé&nbsp;!</h1>
           <p>On est ensemble : voici ton ticket.</p></div>`
         : `<h1 id="titreSuivi" class="titre-page"><i class="fa-solid fa-motorcycle" aria-hidden="true"></i> Suivi de commande</h1>`}
         <div id="avancement" aria-live="polite">${htmlAvancement(commande)}</div>
@@ -374,7 +374,7 @@
         <div class="suivi-grille">
           <figure class="carte-bloc">
             <div id="carteSuivi"></div>
-            <figcaption>Carte de démonstration : un schéma, pas une vraie position.</figcaption>
+            <figcaption>Départ : le maquis, ${CONFIG.quartier}. Carte de démonstration : un schéma, pas une vraie position.</figcaption>
             <button type="button" class="bouton bouton-principal" id="rythmeDemo"></button>
           </figure>
           ${htmlTicket(commande, nouvelle)}
@@ -473,7 +473,8 @@
       piece.style.setProperty('--derive', `${(Math.random() - 0.5) * 240}px`);
       conteneur.appendChild(piece);
     }
-    document.body.appendChild(conteneur);
+    // ils tombent derrière le texte, la carte et le ticket : rien n'est jamais caché
+    zone.querySelector('.suivi').prepend(conteneur);
     window.setTimeout(() => conteneur.remove(), 4500);
   }
 

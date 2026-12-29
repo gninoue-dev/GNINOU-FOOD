@@ -6,6 +6,8 @@ const CONFIG = {
   titulaireDroits: 'DEV-GNINOUE',
   slogan: 'Les saveurs de chez toi, livrées en un clic',
   adresse: 'Abidjan, Côte d\'Ivoire',
+  // le quartier du maquis (fictif), écrit sous la carte du suivi
+  quartier: 'aux Deux-Plateaux',
   horaires: 'Tous les jours, 10 h - 22 h',
   // les heures du maquis (heure d'Abidjan), elles servent pour « Ouvert » / « Fermé »
   ouverture: { ouvre: '10:00', derniereCommande: '21:30', ferme: '22:00' },

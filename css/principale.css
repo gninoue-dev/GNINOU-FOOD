@@ -69,9 +69,11 @@
 .hero-chiffres{
   display: flex;
   flex-wrap: wrap;
-  gap: 28px;
-  margin: 36px 0 0;
+  justify-content: center;
+  gap: 14px 44px;
+  margin: 0 0 30px;
   padding: 0;
+  text-align: center;
   list-style: none;
 }
 .hero-chiffres li{ display: flex; flex-direction: column; }
@@ -124,9 +126,8 @@
   color: #fff;
   background: var(--rouge-plein);
   clip-path: polygon(50% 0%, 61% 12%, 77% 6%, 80% 22%, 96% 26%, 90% 41%, 100% 54%, 87% 63%, 91% 79%, 75% 81%, 70% 97%, 55% 90%, 41% 100%, 33% 85%, 17% 90%, 16% 73%, 0% 67%, 9% 53%, 2% 38%, 17% 31%, 18% 14%, 35% 15%);
-  animation: tourne 12s linear infinite;
+  transform: rotate(-10deg);
 }
-@keyframes tourne{ to{ transform: rotate(360deg); } }
 .hero-forme{ position: absolute; border-radius: 50%; }
 .hero-forme-1{ width: 70px; height: 70px; background: var(--vert); opacity: .85; top: 50%; left: 6%; z-index: 0; }
 .hero-forme-2{ width: 34px; height: 34px; background: var(--jaune); bottom: 2%; right: 40%; }
@@ -136,8 +137,17 @@
   .hero-visuel{ order: -1; height: 340px; max-width: 460px; width: 100%; margin: 0 auto; }
   .hero-texte{ text-align: center; }
   .hero-sous-titre{ margin-inline: auto; }
-  .hero-haut, .hero-actions, .hero-chiffres{ justify-content: center; }
+  .hero-haut, .hero-actions{ justify-content: center; }
   .hero-commune{ margin-inline: auto; }
+}
+
+/* sur un écran bas (petit ordinateur portable), le bouton et la commune restent visibles */
+@media (min-width: 901px) and (max-height: 760px){
+  .hero{ padding: 26px 0 34px; }
+  .hero-haut{ margin-bottom: 12px; }
+  .hero h1{ font-size: clamp(2.6rem, 4.5vw, 3.7rem); margin-bottom: 14px; }
+  .hero-sous-titre{ margin-bottom: 18px; font-size: 1.08rem; }
+  .hero-visuel{ height: 400px; }
 }
 
 /* la commune, juste sous le bouton : le délai affiché est le vrai */
@@ -360,8 +370,9 @@
 @keyframes heroSurligne{ from{ transform: rotate(-1.5deg) scaleX(0); } }
 
 
-.contact-whatsapp h3{ font-size: 1.4rem; }
-.contact-whatsapp p{ color: var(--texte-doux); }
+.contact-discussion{ display: flex; flex-direction: column; gap: 12px; }
+.contact-discussion h3{ font-size: 1.4rem; }
+.contact-discussion .champ-aide{ margin: 0; }
 
 /* Le premier écran du téléphone : la table continue des deux côtés, et on voit déjà les plats */
 @media (max-width: 640px){
@@ -385,7 +396,9 @@
   .hero-commune{ order: 5; margin: 10px auto 0; padding: 0 14px 0 12px; gap: 6px; }
   .hero-commune > span{ flex-direction: column; font-size: .85rem; }
   .hero-categories{ order: 6; }
-  .hero-chiffres{ display: none; }
+  .hero-chiffres{ gap: 10px 22px; margin-bottom: 20px; }
+  .hero-chiffres strong{ font-size: 1.7rem; }
+  .hero-chiffres span{ font-size: .78rem; }
   .bouton-grand{ width: 100%; min-height: 52px; }
   .hero-assiette{ border-width: 6px; box-shadow: 0 16px 30px -14px rgba(90,40,20,.55); }
   .hero-assiette-1{ width: 186px; top: 4px; left: calc(50% - 93px); }

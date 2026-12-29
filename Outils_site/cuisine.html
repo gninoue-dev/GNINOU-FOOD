@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Côté cuisine, démonstration — GNINOU_FOOD</title>
+  <link rel="icon" type="image/png" href="../res/logo.png">
+  <meta name="theme-color" content="#D62828">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&amp;family=Nunito:wght@400;600;700;800&amp;display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="../css/commun.css">
+  <link rel="stylesheet" href="../css/cuisine.css">
+  <script>try { var t = JSON.parse(localStorage.getItem('gf.theme')); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+</head>
+
+<body data-racine="../" data-page="cuisine">
+
+  <main id="contenu" class="conteneur page-cuisine">
+    <header class="cuisine-entete">
+      <div>
+        <h1>Côté cuisine, démonstration</h1>
+        <p>Ce que verrait le restaurant</p>
+      </div>
+      <dl class="compteurs-cuisine" id="compteursCuisine"></dl>
+    </header>
+    <div class="cuisine-aide">
+      <p>Passe une commande sur le site : elle arrive ici. Quand tu fais avancer son ticket, le suivi du client avance aussi, même dans un autre onglet.</p>
+      <button type="button" class="bouton bouton-secondaire" id="remettreExemples"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Remettre les exemples</button>
+    </div>
+    <p id="annonceCuisine" class="visuellement-cache" role="status" tabindex="-1"></p>
+    <div id="contenuCuisine"></div>
+  </main>
+
+  <script src="../js/donnees.js"></script>
+  <script src="../js/commun.js"></script>
+  <script src="../js/discussion.js"></script>
+  <script src="../js/cuisine.js"></script>
+</body>
+
+</html>

@@ -80,6 +80,7 @@
           </div>
           <div class="carte-commande-pied">
             <strong class="prix">${formaterPrix(cmd.total)}</strong>
+            ${cmd.note ? htmlPiments(cmd.note) : etape === 3 ? `<a class="bouton-texte" href="commande.html?numero=${cmd.numero}#noteRepas">Noter mon repas</a>` : ''}
             <div>
               <a class="bouton bouton-secondaire" href="commande.html?numero=${cmd.numero}"><i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i> Suivre</a>
               <button class="bouton bouton-principal" data-recommander="${cmd.numero}"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Recommander</button>

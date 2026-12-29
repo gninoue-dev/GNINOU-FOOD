@@ -47,7 +47,6 @@
             <span id="heroZoneInfo" aria-live="polite"></span>
           </div>
           <nav class="hero-categories" id="heroCategories" aria-label="Nos quatre menus"></nav>
-          <ul class="hero-chiffres" id="heroChiffres"></ul>
         </div>
 
         <div class="hero-visuel" aria-hidden="true">
@@ -78,6 +77,7 @@
           <h2>Quatre univers, une seule envie</h2>
           <p>Choisis ton menu : on te livre le meilleur de chaque cuisine.</p>
         </div>
+        <ul class="hero-chiffres" id="heroChiffres"></ul>
         <div class="grille-categories" id="grilleCategories"></div>
       </div>
     </section>
@@ -168,35 +168,19 @@
       <div class="conteneur contact-grille">
         <div class="apparition">
           <div class="titre-section titre-gauche">
-            <p class="sur-titre"><i class="fa-solid fa-envelope" aria-hidden="true"></i> Contact</p>
+            <p class="sur-titre"><i class="fa-solid fa-comments" aria-hidden="true"></i> Contact</p>
             <h2>Une question, une commande spéciale ?</h2>
-            <p>Événement, anniversaire, commande en grande quantité : écris-nous, on te répond vite.</p>
+            <p>Événement, anniversaire, commande en grande quantité : pose ta question, la réponse arrive tout de suite.</p>
           </div>
           <ul class="contact-infos" id="contactInfos"></ul>
         </div>
-        <form class="carte-formulaire apparition" id="formulaireContact" novalidate style="--delai:.15s">
-          <div class="champ">
-            <label for="contactNom">Nom</label>
-            <input type="text" id="contactNom" name="nom" autocomplete="name" required>
-            <p class="champ-erreur" id="erreurContactNom"></p>
-          </div>
-          <div class="champ">
-            <label for="contactSujet">Sujet</label>
-            <select id="contactSujet" name="sujet">
-              <option>Question sur une commande</option>
-              <option>Commande pour un événement</option>
-              <option>Partenariat</option>
-              <option>Autre</option>
-            </select>
-          </div>
-          <div class="champ">
-            <label for="contactMessage">Message</label>
-            <textarea id="contactMessage" name="message" rows="5" required></textarea>
-            <p class="champ-erreur" id="erreurContactMessage"></p>
-          </div>
-          <button type="submit" class="bouton bouton-principal bouton-large"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Envoyer par email</button>
-          <p class="champ-aide">Ton application email s'ouvre avec le message prêt à partir.</p>
-        </form>
+        <div class="carte-formulaire contact-discussion apparition" style="--delai:.15s">
+          <h3>Écris au maquis</h3>
+          <p class="bulle bulle-client">Vous livrez à Yopougon ?</p>
+          <p class="bulle bulle-maquis">Demande-moi ta commune, un plat, les horaires ou ta commande.</p>
+          <button type="button" class="bouton bouton-vert bouton-large" data-discussion><i class="fa-solid fa-comments" aria-hidden="true"></i> Ouvrir la discussion</button>
+          <p class="champ-aide">Discussion de démonstration, réponses automatiques.</p>
+        </div>
       </div>
     </section>
 
@@ -204,6 +188,7 @@
 
   <script src="js/donnees.js"></script>
   <script src="js/commun.js"></script>
+  <script src="js/discussion.js"></script>
   <script src="js/accueil.js"></script>
 </body>
 

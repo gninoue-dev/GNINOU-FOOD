@@ -270,6 +270,7 @@ h1, h2, h3, h4{ font-family: var(--police-titre); line-height: 1.2; margin: 0; }
 
 /* la recherche */
 .recherche{ position: relative; flex: 1; max-width: 380px; margin-left: auto; }
+.recherche input::placeholder{ color: var(--texte-doux); opacity: 1; }
 .recherche-icone{ position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--texte-doux); pointer-events: none; }
 .recherche input{
   width: 100%;
@@ -751,8 +752,9 @@ h1, h2, h3, h4{ font-family: var(--police-titre); line-height: 1.2; margin: 0; }
   box-shadow: 0 8px 20px rgba(214,40,40,.5);
 }
 
-.apparition{ opacity: 0; transform: translateY(30px); transition: opacity .7s var(--courbe), transform .7s var(--courbe); transition-delay: var(--delai, 0s); }
-.apparition.visible{ opacity: 1; transform: none; }
+/* le bloc monte un peu, mais il est toujours visible : rien ne doit sembler vide si on descend vite */
+.apparition{ transform: translateY(22px); transition: transform .6s var(--courbe); transition-delay: var(--delai, 0s); }
+.apparition.visible{ transform: none; }
 
 /* Des blocs utilisés sur plusieurs pages */
 .carte-blanche{
@@ -841,7 +843,7 @@ h1, h2, h3, h4{ font-family: var(--police-titre); line-height: 1.2; margin: 0; }
 }
 
 /* ouvert ou fermé */
-.statut-maquis{ display: inline-flex; align-items: center; gap: 7px; color: var(--vert-texte); font-weight: 800; font-size: .9rem; }
+.statut-maquis{ display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px; border-radius: 999px; background: var(--surface); color: var(--vert-texte); font-weight: 800; font-size: .95rem; }
 .statut-maquis::before{ content: ""; width: 9px; height: 9px; flex-shrink: 0; border-radius: 50%; background: currentColor; }
 .statut-maquis.ferme{ color: var(--rouge); }
 .note-ferme{ margin: 0; text-align: center; color: var(--texte-doux); font-size: .88rem; font-weight: 700; }
@@ -908,3 +910,46 @@ h1, h2, h3, h4{ font-family: var(--police-titre); line-height: 1.2; margin: 0; }
   .avec-barre .pied-page{ padding-bottom: 86px; }
   .avec-barre .zone-toasts{ bottom: calc(84px + env(safe-area-inset-bottom)); }
 }
+
+/* La discussion de démonstration */
+.discussion .tiroir-panneau{ background: var(--fond); }
+.discussion-entete{ display: flex; align-items: center; gap: 12px; padding: 12px 16px; color: #fff; background-color: var(--vert-fonce); background-image: var(--motif-wax); }
+.discussion-entete img{ width: 60px; height: auto; padding: 4px; border-radius: 12px; background: #fff; }
+.discussion-entete div{ flex: 1; min-width: 0; }
+.discussion-entete h2{ font-size: 1.2rem; }
+.discussion-entete p{ margin: 0; font-size: .84rem; font-weight: 700; line-height: 1.3; }
+.discussion-entete .bouton-icone{ flex-shrink: 0; }
+.discussion-fil{ flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 18px 16px; overflow-y: auto; overscroll-behavior: contain; }
+.bulle{ max-width: 85%; margin: 0; padding: 10px 14px; border-radius: 16px; line-height: 1.45; overflow-wrap: anywhere; }
+.bulle-client{ align-self: flex-end; border-bottom-right-radius: 4px; background: var(--vert-pale); color: var(--texte); }
+.bulle-maquis{ align-self: flex-start; border-bottom-left-radius: 4px; background: var(--surface); border: 1px solid var(--bordure); }
+.bulle a, .bulle .bouton-texte{ color: var(--rouge); font-weight: 800; }
+.points{ display: inline-flex; gap: 4px; }
+.points i{ width: 7px; height: 7px; border-radius: 50%; background: var(--texte-doux); animation: attend .9s ease-in-out infinite; }
+.points i:nth-child(2){ animation-delay: .15s; }
+.points i:nth-child(3){ animation-delay: .3s; }
+@keyframes attend{ 50%{ transform: translateY(-4px); } }
+.discussion-questions{ display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 16px 0; }
+.discussion-questions button{ min-height: 44px; padding: 6px 14px; border: 2px solid var(--bordure); border-radius: 999px; background: var(--surface); font-weight: 700; font-size: .9rem; cursor: pointer; }
+.discussion-questions button:hover{ border-color: var(--rouge); }
+.discussion-saisie{ display: flex; gap: 8px; padding: 12px 16px 16px; }
+.discussion-saisie input{ flex: 1; min-width: 0; height: 48px; padding: 0 16px; border: 2px solid var(--bordure); border-radius: 999px; background: var(--surface); }
+.discussion-saisie .bouton-icone{ flex-shrink: 0; background: var(--rouge-plein); color: #fff; }
+
+/* la note en piments */
+.piments{ display: inline-flex; align-items: center; gap: 8px; }
+.piments i{ color: var(--bordure); }
+.piments i.plein{ color: var(--rouge); }
+
+/* le bas de page : on dit clairement que c'est une démo */
+.pied-bouton{ padding: 0; border: 0; background: none; color: #E9DDD5; text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.pied-bouton:hover{ color: var(--jaune); }
+.pied-demo{ margin: 0; padding: 14px 20px; text-align: center; font-weight: 700; color: #fff; background: var(--vert-fonce); }
+.pied-demo a{ color: inherit; }
+
+/* la page 404 */
+.page-perdue{ padding: 48px 0 10px; text-align: center; }
+.page-perdue img{ width: min(260px, 60vw); height: auto; aspect-ratio: 1; margin: 0 auto 24px; object-fit: cover; border-radius: 50%; border: 8px solid #fff; box-shadow: var(--ombre-forte); }
+.page-perdue h1{ font-size: clamp(1.8rem, 5vw, 2.8rem); text-wrap: balance; }
+.page-perdue p{ margin: 10px 0 22px; color: var(--texte-doux); font-size: 1.1rem; }
+.page-perdue div{ display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }

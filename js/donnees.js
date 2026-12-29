@@ -5,11 +5,6 @@ const CONFIG = {
   // le nom affiché pour les droits d'auteur
   titulaireDroits: 'DEV-GNINOUE',
   slogan: 'Les saveurs de chez toi, livrées en un clic',
-  email: 'info@gninoufood.com',
-  /* À REMPLIR : le numéro WhatsApp qui reçoit les commandes, sans le + (ex. '2250700000000').
-     Tant que c'est vide, le bouton "Envoyer sur WhatsApp" reste caché. */
-  whatsapp: '',
-  telephoneAffiche: '',
   adresse: 'Abidjan, Côte d\'Ivoire',
   horaires: 'Tous les jours, 10 h - 22 h',
   // les heures du maquis (heure d'Abidjan), elles servent pour « Ouvert » / « Fermé »
@@ -72,12 +67,12 @@ const CATEGORIES = [
    tags : duJour (visible à l'accueil), epice, vegetarien, alcool (18+) */
 const PLATS = [
   // les plats ivoiriens
-  { id: 'attieke-poisson', categorie: 'local', nom: 'Attiéké Poisson', prix: 3500, description: 'Poisson braisé accompagné d\'attiéké, tomate, oignon et piment doux.', image: 'res/leger/attiekepoisson-menu.webp', tags: ['duJour', 'epice'] },
-  { id: 'alloco-poulet', categorie: 'local', nom: 'Alloco Poulet', prix: 3000, description: 'Poulet grillé servi avec alloco croustillant.', image: 'res/leger/allocopoulet.webp', tags: [] },
-  { id: 'sauce-bawhin', categorie: 'local', nom: 'Sauce Bawhin', prix: 3000, description: 'La sauce africaine qui fait sensation.', image: 'res/leger/bawhin.webp', tags: ['duJour'] },
+  { id: 'attieke-poisson', categorie: 'local', nom: 'Attiéké Poisson', prix: 3500, description: 'Poisson braisé accompagné d\'attiéké, tomate, oignon et piment doux.', image: 'res/leger/attieke-poisson.webp', tags: ['duJour', 'epice'] },
+  { id: 'alloco-poulet', categorie: 'local', nom: 'Alloco Poulet', prix: 3000, description: 'Poulet grillé servi avec alloco croustillant.', image: 'res/leger/alloco-poulet.webp', tags: [] },
+  { id: 'sauce-bawhin', categorie: 'local', nom: 'Sauce Bawhin', prix: 3000, description: 'La sauce africaine qui fait sensation.', image: 'res/leger/sauce-bawhin.webp', tags: ['duJour'] },
   { id: 'kedjenou', categorie: 'local', nom: 'Kedjenou de Poulet', prix: 4000, description: 'Poulet mijoté aux légumes dans une sauce parfumée.', image: 'res/leger/kedjenoupoulet.webp', tags: ['epice'] },
   { id: 'foutou', categorie: 'local', nom: 'Foutou Banane', prix: 3500, description: 'Foutou accompagné de sauce graine.', image: 'res/leger/foutou.webp', tags: [] },
-  { id: 'placali', categorie: 'local', nom: 'Placali Sauce Gombo', prix: 3000, description: 'Placali servi avec sauce gombo et poisson fumé.', image: 'res/leger/placaliavegombo.webp', tags: [] },
+  { id: 'placali', categorie: 'local', nom: 'Placali Sauce Gombo', prix: 3000, description: 'Placali servi avec sauce gombo et poisson fumé.', image: 'res/leger/placali.webp', tags: [] },
   { id: 'riz-gras', categorie: 'local', nom: 'Riz Gras', prix: 2500, description: 'Riz parfumé à la tomate et à la viande.', image: 'res/leger/riz-gras.webp', tags: [] },
   { id: 'garba', categorie: 'local', nom: 'Garba', prix: 1500, description: 'Semoule de manioc servie avec thon frit.', image: 'res/leger/garba2.webp', tags: ['epice'] },
   { id: 'sauce-arachide', categorie: 'local', nom: 'Sauce Arachide', prix: 3000, description: 'Délicieuse sauce aux arachides servie avec riz.', image: 'res/leger/sauce-arachide.webp', tags: [] },
@@ -121,7 +116,7 @@ const PLATS = [
   { id: 'strudel', categorie: 'douceurs', nom: 'Strudel Autrichien', prix: 3800, description: 'Pâtisserie feuilletée aux pommes.', image: 'res/leger/strudel.webp', tags: ['vegetarien'] },
 
   // les boissons
-  { id: 'bissap', categorie: 'boissons', nom: 'Jus de Bissap', prix: 1500, description: 'Jus naturel d\'hibiscus fait maison, servi frais.', image: 'res/leger/jusbissap.webp', tags: ['duJour', 'vegetarien'] },
+  { id: 'bissap', categorie: 'boissons', nom: 'Jus de Bissap', prix: 1500, description: 'Jus naturel d\'hibiscus, servi frais.', image: 'res/leger/jusbissap.webp', tags: ['duJour', 'vegetarien'] },
   { id: 'gingembre', categorie: 'boissons', nom: 'Jus de Gingembre', prix: 1500, description: 'Boisson piquante et rafraîchissante.', image: 'res/leger/gingembre.webp', tags: ['vegetarien', 'epice'] },
   { id: 'tamarin', categorie: 'boissons', nom: 'Jus de Tamarin', prix: 1500, description: 'Saveur acidulée et sucrée, typique d\'Afrique.', image: 'res/leger/tamarin.webp', tags: ['vegetarien'] },
   { id: 'eau-coco', categorie: 'boissons', nom: 'Eau de Coco', prix: 2000, description: 'Naturelle et désaltérante.', image: 'res/leger/eau-coco.webp', tags: ['vegetarien'] },

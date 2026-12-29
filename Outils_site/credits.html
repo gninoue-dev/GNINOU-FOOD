@@ -20,7 +20,9 @@
 
   <main id="contenu" class="conteneur page-credits">
     <h1 class="titre-credits"><i class="fa-solid fa-camera" aria-hidden="true"></i> Crédits photos</h1>
-    <p>Les photos des dossiers <code>res/</code> et <code>res/res_localmenu/</code> appartiennent à DEV-GNINOUE.
+    <p>GNINOU_FOOD est un site de démonstration : le restaurant est fictif et rien n'est vendu.
+      Le tableau ci-dessous donne l'auteur et la licence de chaque photo qui vient de Wikimedia Commons.
+      Les photos qui n'y sont pas sont des images d'illustration ; si l'une d'elles est à toi, dis-le et elle sera créditée ou retirée.
       Le site affiche des copies plus légères (<code>res/leger/</code>) : photos redimensionnées et converties en WebP.
       Les photos du dossier <code>res/images/</code> viennent de <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a>,
       sous licences libres : merci à leurs auteurs. Elles ont été recadrées et compressées.</p>
@@ -36,12 +38,13 @@
   <script src="../js/donnees.js"></script>
   <script src="../js/credits.js"></script>
   <script src="../js/commun.js"></script>
+  <script src="../js/discussion.js"></script>
   <script>
     document.getElementById('corpsCredits').innerHTML = CREDITS_PHOTOS.map(c => {
       const plat = trouverPlat(c.id);
       return `<tr>
         <td><img src="../res/leger/${c.id}.webp" alt="" width="80" height="60" loading="lazy"></td>
-        <td>${plat ? echapper(plat.nom) : c.id}</td>
+        <td>${plat ? echapper(plat.nom) : c.id}${c.precision ? `<br><small>${echapper(c.precision)}</small>` : ''}</td>
         <td>${echapper(c.auteur)}</td>
         <td><a href="${c.source}" target="_blank" rel="noopener">${echapper(c.licence)}</a></td>
       </tr>`;

@@ -85,7 +85,7 @@
           <ul class="reassurance">
             <li><i class="fa-solid fa-mobile-screen" aria-hidden="true"></i> Mobile Money ou espèces</li>
             <li><i class="fa-solid fa-motorcycle" aria-hidden="true"></i> ${totaux.zone ? `${totaux.zone.nom} : ${totaux.zone.delai} min` : `Livraison dans ${CONFIG.zones.length} communes`}</li>
-            <li><i class="fa-solid fa-envelope" aria-hidden="true"></i> Une question ? ${CONFIG.email}</li>
+            <li><i class="fa-solid fa-comments" aria-hidden="true"></i> <button type="button" class="bouton-texte" data-discussion>Une question ? Écris au maquis</button></li>
           </ul>
         </aside>
       </div>`;

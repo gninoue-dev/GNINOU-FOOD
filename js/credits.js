@@ -270,5 +270,37 @@ const CREDITS_PHOTOS = [
     "auteur": "SWT666",
     "licence": "CC BY-SA 4.0",
     "source": "https://commons.wikimedia.org/wiki/File:Calice_a_tulipano_per_spumante_03.jpg"
+  },
+  {
+    "id": "attieke-poisson",
+    "auteur": "Zakouski",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Atti%C3%A9k%C3%A9-poisson.jpg"
+  },
+  {
+    "id": "alloco-poulet",
+    "auteur": "Papischou",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Alloco_au_poulet_brais%C3%A9.JPG"
+  },
+  {
+    "id": "sauce-bawhin",
+    "auteur": "Jacquitoz",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Feuille_de_manioc.jpg",
+    "precision": "Photo d'illustration : sauce feuille de manioc"
+  },
+  {
+    "id": "placali",
+    "auteur": "Isaac Gyamfi Assumeng",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Banku_and_okro.jpg",
+    "precision": "Photo d'illustration : banku sauce gombo, un plat voisin"
+  },
+  {
+    "id": "riz-gras",
+    "auteur": "Mandanye",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Plat_de_riz_au_gras_plus_viande.jpg"
   }
 ];

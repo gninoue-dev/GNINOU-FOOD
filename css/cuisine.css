@@ -1,0 +1,31 @@
+/* L'écran de la cuisine : trois colonnes de tickets */
+.page-cuisine{ padding: 28px 0 10px; }
+.cuisine-entete{ display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 30px; margin-bottom: 18px; padding: 22px 26px; border-radius: 26px; color: #fff; background-color: var(--encre); background-image: var(--motif-wax); }
+.cuisine-entete h1{ font-size: clamp(1.5rem, 4vw, 2.1rem); }
+.cuisine-entete p{ margin: 4px 0 0; color: var(--jaune); font-weight: 800; }
+.compteurs-cuisine{ display: flex; gap: 26px; margin: 0; }
+.compteurs-cuisine dd{ margin: 0; font-family: var(--police-titre); font-size: 1.6rem; font-weight: 800; line-height: 1.1; color: var(--jaune); }
+.compteurs-cuisine dt{ font-size: .85rem; }
+.cuisine-aide{ display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-bottom: 20px; }
+.cuisine-aide p{ margin: 0; max-width: 68ch; color: var(--texte-doux); }
+.colonnes-cuisine{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: start; }
+.colonne-cuisine{ min-height: 220px; padding: 16px; border-radius: 22px; background: var(--fond-alt); }
+.colonne-cuisine h2, .livrees-cuisine h2{ display: flex; align-items: center; gap: 10px; margin-bottom: 14px; font-size: 1.2rem; }
+.colonne-cuisine h2 i, .livrees-cuisine h2 i{ color: var(--rouge); }
+.colonne-cuisine h2 span{ margin-left: auto; min-width: 30px; padding: 2px 9px; border-radius: 999px; background: var(--rouge-plein); color: #fff; font-size: .95rem; text-align: center; }
+.colonne-vide{ margin: 26px 0; text-align: center; color: var(--texte-doux); }
+.pile-tickets{ display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.pile-large{ grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.livrees-cuisine{ margin-top: 26px; }
+.ticket-cuisine{ padding: 14px 16px 16px; border-radius: 4px 4px 16px 16px; border-top: 5px solid var(--rouge-plein); background: var(--surface); box-shadow: var(--ombre); }
+.ticket-exemple{ border-top-style: dashed; }
+.ticket-cuisine-haut{ display: flex; justify-content: space-between; align-items: center; margin: 0 0 8px; padding-bottom: 8px; border-bottom: 2px dashed var(--bordure); }
+.ticket-cuisine-haut strong{ font-family: var(--police-titre); font-size: 1.1rem; }
+.etiquette-exemple{ padding: 2px 10px; border-radius: 999px; background: var(--jaune); color: #1C1412; font-size: .82rem; font-weight: 800; }
+.ticket-cuisine ul{ margin: 0; padding: 0; list-style: none; }
+.ticket-cuisine li{ padding: 2px 0; }
+.ticket-cuisine li b{ color: var(--rouge); }
+.ticket-cuisine small{ display: block; color: var(--texte-doux); font-style: italic; }
+.ticket-cuisine-client{ margin: 8px 0 12px; color: var(--texte-doux); font-weight: 700; font-size: .92rem; }
+.ticket-cuisine-note{ margin: 0; font-weight: 700; }
+@media (max-width: 860px){ .colonnes-cuisine{ grid-template-columns: 1fr; } .colonne-cuisine{ min-height: 0; } .colonne-vide{ margin: 8px 0; } .compteurs-cuisine{ width: 100%; justify-content: space-between; gap: 10px; } }

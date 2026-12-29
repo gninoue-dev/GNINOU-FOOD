@@ -226,6 +226,18 @@ const Commandes = {
   },
   trouver(numero) {
     return this.toutes().find(c => c.numero === numero);
+  },
+  modifier(numero, changements) {
+    ecrire('commandes', this.toutes().map(c => c.numero === numero ? { ...c, ...changements } : c));
+  },
+  // la cuisine fait avancer la commande : on repart du début de l'étape choisie
+  passerEtape(numero, etape) {
+    const commande = this.trouver(numero);
+    const avant = commande.rythme;
+    this.modifier(numero, { rythme: {
+      base: ETAPES_SUIVI[etape].part, depuis: Date.now(),
+      duree: avant ? avant.duree : dureeLivraison(commande), pause: avant ? avant.pause : false
+    } });
   }
 };
 
@@ -299,9 +311,40 @@ const ETAPES_SUIVI = [
   { nom: 'Livrée', icone: 'fa-solid fa-house-circle-check', part: 1 }
 ];
 
-function etapeCommande(commande) {
+const DUREE_DEMO = 60000; // en démo accélérée, tout le trajet tient en une minute
+
+function dureeLivraison(commande) {
   const { min, max } = bornesDelai(commande.delai);
-  const avancement = (Date.now() - (commande.depart || commande.date)) / 60000 / ((min + max) / 2);
+  return (min + max) / 2 * 60000;
+}
+
+// de 0 (commande reçue) à 1 (livrée). « rythme » existe quand la cuisine ou la démo a changé la vitesse
+function avancementCommande(commande) {
+  const r = commande.rythme;
+  const part = r ? r.base + (r.pause ? 0 : Math.max(0, Date.now() - r.depuis) / r.duree)
+    : (Date.now() - (commande.depart || commande.date)) / dureeLivraison(commande);
+  return Math.max(0, Math.min(1, part));
+}
+
+function texteArrivee(commande) {
+  const r = commande.rythme;
+  if (r && r.pause) return 'Démo en pause';
+  if (r && r.duree === DUREE_DEMO) return 'Démo accélérée : tout le trajet en une minute';
+  const depart = r ? r.depuis - r.base * r.duree : commande.depart || commande.date;
+  return `Arrivée estimée ${fenetreArrivee(depart, commande.delai)}`;
+}
+
+// la note du repas, toujours écrite aussi en mots
+function motsPiments(note) {
+  return `${note} piment${note > 1 ? 's' : ''} sur 5`;
+}
+
+function htmlPiments(note) {
+  return `<span class="piments"><span aria-hidden="true">${[1, 2, 3, 4, 5].map(i => `<i class="fa-solid fa-pepper-hot ${i <= note ? 'plein' : ''}"></i>`).join('')}</span> <b>${motsPiments(note)}</b></span>`;
+}
+
+function etapeCommande(commande) {
+  const avancement = avancementCommande(commande);
   let etape = 0;
   ETAPES_SUIVI.forEach((e, i) => { if (avancement >= e.part) etape = i; });
   return etape;
@@ -448,7 +491,7 @@ function injecterEntete() {
           </div>
         </div>
         ${lien('index.html#livraison', '<i class="fa-solid fa-motorcycle" aria-hidden="true"></i> Livraison', 'livraison')}
-        ${lien('index.html#contact', '<i class="fa-solid fa-envelope" aria-hidden="true"></i> Contact', 'contact')}
+        ${lien('index.html#contact', '<i class="fa-solid fa-comments" aria-hidden="true"></i> Contact', 'contact')}
         <div class="nav-outils" id="navOutils"></div>
       </nav>
 
@@ -475,7 +518,7 @@ function injecterEntete() {
   document.body.prepend(entete);
 
   const evitement = document.createElement('a');
-  evitement.href = '#contenu';
+  evitement.href = `${window.location.pathname}${window.location.search}#contenu`;
   evitement.className = 'lien-evitement';
   evitement.textContent = 'Aller au contenu';
   document.body.prepend(evitement);
@@ -503,21 +546,22 @@ function injecterPiedDePage() {
           <li><a href="${chemin('Outils_site/compte.html')}">Mon compte</a></li>
           <li><a href="${chemin('Outils_site/compte.html#commandes')}">Suivre une commande</a></li>
           <li><a href="${chemin('Outils_site/page_inscription.html')}">Créer un compte</a></li>
+          <li><a href="${chemin('Outils_site/cuisine.html')}">Côté cuisine, démonstration</a></li>
         </ul>
       </div>
       <div>
         <h2 class="pied-titre">Nous joindre</h2>
         <ul class="pied-liste pied-infos">
-          <li><i class="fa-solid fa-envelope" aria-hidden="true"></i> <a href="mailto:${CONFIG.email}">${CONFIG.email}</a></li>
-          ${CONFIG.telephoneAffiche ? `<li><i class="fa-solid fa-phone" aria-hidden="true"></i> ${CONFIG.telephoneAffiche}</li>` : ''}
+          <li><i class="fa-solid fa-comments" aria-hidden="true"></i> <button type="button" class="pied-bouton" data-discussion>Écrire au maquis</button></li>
           <li><i class="fa-solid fa-location-dot" aria-hidden="true"></i> ${CONFIG.adresse}</li>
           <li><i class="fa-solid fa-clock" aria-hidden="true"></i> ${CONFIG.horaires}</li>
         </ul>
-        <div class="pied-paiements" aria-label="Moyens de paiement acceptés">
+        <div class="pied-paiements" aria-label="Moyens de paiement simulés">
           ${CONFIG.paiements.map(p => `<span title="${p.nom}">${p.nom}</span>`).join('')}
         </div>
       </div>
     </div>
+    <p class="pied-demo">Démo réalisée par <a href="https://dev-gninoue.pages.dev/">Dev.Gninoue</a>, restaurant fictif, commandes simulées.</p>
     <p class="pied-bas">${CONFIG.nom} · &copy; ${new Date().getFullYear()} ${CONFIG.titulaireDroits} · Tous droits réservés · Abidjan · <a href="${chemin('Outils_site/credits.html')}">Crédits photos</a></p>`;
   document.body.appendChild(pied);
 }

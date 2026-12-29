@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Page introuvable — GNINOU_FOOD</title>
+  <!-- cette page peut s'ouvrir à n'importe quelle adresse, alors on fixe la racine du site -->
+  <script>document.write('<base href="' + (location.pathname.startsWith('/GNINOU-FOOD/') ? '/GNINOU-FOOD/' : '/') + '">');</script>
+  <link rel="icon" type="image/png" href="res/logo.png">
+  <meta name="theme-color" content="#D62828">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&amp;family=Nunito:wght@400;600;700;800&amp;display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/commun.css">
+  <script>try { var t = JSON.parse(localStorage.getItem('gf.theme')); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+</head>
+
+<body data-racine="" data-page="404">
+
+  <main id="contenu" class="conteneur page-perdue">
+    <img src="res/leger/attiekepoisson.webp" alt="" width="640" height="569">
+    <h1>Cette page est partie chercher l'attiéké</h1>
+    <p>L'adresse n'existe pas ou elle a changé. Les plats, eux, sont toujours là.</p>
+    <div>
+      <a class="bouton bouton-principal" href="services_pr/menu_local.html"><i class="fa-solid fa-utensils" aria-hidden="true"></i> Voir les menus</a>
+      <a class="bouton bouton-secondaire" href="index.html">Retour à l'accueil</a>
+    </div>
+  </main>
+
+  <script src="js/donnees.js"></script>
+  <script src="js/commun.js"></script>
+  <script src="js/discussion.js"></script>
+</body>
+
+</html>

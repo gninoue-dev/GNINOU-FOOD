@@ -802,7 +802,7 @@ h1, h2, h3, h4{ font-family: var(--police-titre); line-height: 1.2; margin: 0; }
   grid-template-columns: 1.4fr 1fr 1fr 1.3fr;
   gap: 32px;
 }
-.pied-logo{ width: 150px; height: auto; padding: 6px 10px; background: #fff; border-radius: 14px; }
+.pied-logo{ width: 150px; height: auto; object-fit: contain; padding: 6px 10px; background: #fff; border-radius: 14px; }
 .pied-marque p{ color: #BCA9A0; max-width: 280px; }
 .pied-titre{ font-size: 1rem; color: #fff; margin-bottom: 14px; }
 .pied-liste{ list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }

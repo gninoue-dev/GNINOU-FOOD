@@ -390,14 +390,25 @@ function toast(message, options = {}) {
 // L'image et la carte d'un plat, réutilisées partout
 function htmlVisuelPlat(plat, classe = '') {
   if (plat.image) {
-    return `<img class="visuel-plat ${classe}" src="${cheminImage(plat.image)}" alt="${echapper(plat.nom)}" loading="lazy">`;
+    return `<img class="visuel-plat ${classe}" src="${cheminImage(plat.image)}" alt="${echapper(plat.nom)}" loading="lazy" decoding="async" data-plat="${plat.id}"${plat.cadrage ? ` style="object-position:50% ${plat.cadrage}"` : ''}>`;
   }
+  return htmlDessinPlat(plat, classe);
+}
+
+// le dessin qui remplace une photo absente
+function htmlDessinPlat(plat, classe = '') {
   const categorie = trouverCategorie(plat.categorie);
   return `<div class="visuel-plat visuel-reserve ${classe}" style="--couleur-categorie:${categorie.couleur}" role="img" aria-label="${echapper(plat.nom)}">
     <i class="${categorie.icone}" aria-hidden="true"></i>
     <span>${echapper(plat.nom)}</span>
   </div>`;
 }
+
+// si une photo ne se charge pas (réseau coupé), on montre le dessin au lieu d'une image cassée
+document.addEventListener('error', e => {
+  const plat = e.target.dataset && e.target.dataset.plat && trouverPlat(e.target.dataset.plat);
+  if (plat) e.target.outerHTML = htmlDessinPlat(plat, e.target.className.replace('visuel-plat', '').trim());
+}, true);
 
 function htmlTags(plat) {
   return plat.tags.filter(t => TAGS[t]).map(t =>

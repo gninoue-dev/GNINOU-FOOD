@@ -180,4 +180,4 @@
 .tableau-credits{ width: 100%; border-collapse: collapse; background: var(--surface); font-size: .92rem; }
 .tableau-credits th, .tableau-credits td{ padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--bordure); }
 .tableau-credits th{ background: var(--surface-2); font-family: var(--police-titre); }
-.tableau-credits img{ width: 80px; height: 60px; object-fit: cover; border-radius: 8px; }
+.tableau-credits img{ width: 80px; min-width: 80px; max-width: none; height: 60px; object-fit: cover; border-radius: 8px; }

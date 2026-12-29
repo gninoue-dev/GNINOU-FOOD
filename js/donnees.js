@@ -41,31 +41,37 @@ const CONFIG = {
 };
 
 // chaque catégorie a sa page dans le dossier services_pr
+// assiettes : les trois plats montrés dans la bannière du menu
 const CATEGORIES = [
   {
     id: 'local', nom: 'Plats Ivoiriens', page: 'services_pr/menu_local.html',
     accroche: 'Profite des plats de chez toi en un seul clic',
-    image: 'res/leger/garba.webp', icone: 'fa-solid fa-utensils', couleur: '#C2410C'
+    image: 'res/leger/garba.webp', icone: 'fa-solid fa-utensils', couleur: '#C2410C',
+    assiettes: ['garba', 'kedjenou', 'foutou']
   },
   {
     id: 'etranger', nom: 'Plats Étrangers', page: 'services_pr/menu_etranger.html',
     accroche: 'Découvre des recettes d\'autres pays tout en restant chez toi',
-    image: 'res/leger/plats-japonais.webp', icone: 'fa-solid fa-earth-africa', couleur: '#1E7B3A'
+    image: 'res/leger/plats-japonais.webp', icone: 'fa-solid fa-earth-africa', couleur: '#1E7B3A',
+    assiettes: ['ramen', 'pizza', 'sushi']
   },
   {
     id: 'douceurs', nom: 'Douceurs', page: 'services_pr/menu_douceurs.html',
     accroche: 'Régale-toi avec tes péchés mignons sucrés',
-    image: 'res/leger/douceur.webp', icone: 'fa-solid fa-cake-candles', couleur: '#C9184A'
+    image: 'res/leger/douceur.webp', icone: 'fa-solid fa-cake-candles', couleur: '#C9184A',
+    assiettes: ['gateau-chocolat', 'macarons', 'tiramisu']
   },
   {
     id: 'boissons', nom: 'Boissons', page: 'services_pr/menu_boisson.html',
     accroche: 'Un arsenal de boissons fraîches en un mouvement',
-    image: 'res/leger/boisson.webp', icone: 'fa-solid fa-wine-glass', couleur: '#0077B6'
+    image: 'res/leger/boisson.webp', icone: 'fa-solid fa-wine-glass', couleur: '#0077B6',
+    assiettes: ['bissap', 'citronnade', 'gingembre']
   }
 ];
 
 /* image : la photo dans res/ (res/leger contient les photos allégées, les originales sont dans res/ ; une partie vient de Wikimedia Commons, voir js/credits.js).
    Avec null on affiche un dessin à la place.
+   cadrage : la partie de la photo à garder quand elle est coupée (0% en haut, 100% en bas).
    tags : duJour (visible à l'accueil), epice, vegetarien, alcool (18+) */
 const PLATS = [
   // les plats ivoiriens
@@ -76,7 +82,7 @@ const PLATS = [
   { id: 'foutou', categorie: 'local', nom: 'Foutou Banane', prix: 3500, description: 'Foutou accompagné de sauce graine.', image: 'res/leger/foutou.webp', tags: [] },
   { id: 'placali', categorie: 'local', nom: 'Placali Sauce Gombo', prix: 3000, description: 'Placali servi avec sauce gombo et poisson fumé.', image: 'res/leger/placali.webp', tags: [] },
   { id: 'riz-gras', categorie: 'local', nom: 'Riz Gras', prix: 2500, description: 'Riz parfumé à la tomate et à la viande.', image: 'res/leger/riz-gras.webp', tags: [] },
-  { id: 'garba', categorie: 'local', nom: 'Garba', prix: 1500, description: 'Semoule de manioc servie avec thon frit.', image: 'res/leger/garba2.webp', tags: ['epice'] },
+  { id: 'garba', categorie: 'local', nom: 'Garba', prix: 1500, description: 'Semoule de manioc servie avec thon frit.', image: 'res/leger/garba2.webp', cadrage: '62%', tags: ['epice'] },
   { id: 'sauce-arachide', categorie: 'local', nom: 'Sauce Arachide', prix: 3000, description: 'Délicieuse sauce aux arachides servie avec riz.', image: 'res/leger/sauce-arachide.webp', tags: [] },
   { id: 'tiep', categorie: 'local', nom: 'Tiep Bou Dien', prix: 4000, description: 'Riz au poisson sénégalais, riche en saveurs.', image: 'res/leger/tieboudien.webp', tags: [] },
 
@@ -91,13 +97,13 @@ const PLATS = [
   { id: 'kebab', categorie: 'etranger', nom: 'Kebab Turc', prix: 3700, description: 'Viande grillée servie avec pain pita et légumes.', image: 'res/leger/kebab.webp', tags: [] },
   { id: 'falafel', categorie: 'etranger', nom: 'Falafel Libanais', prix: 3000, description: 'Boulettes de pois chiches servies avec houmous.', image: 'res/leger/falafel.webp', tags: ['vegetarien'] },
   { id: 'schnitzel', categorie: 'etranger', nom: 'Schnitzel Allemand', prix: 4800, description: 'Escalope panée servie avec pommes de terre.', image: 'res/leger/schnitzel.webp', tags: [] },
-  { id: 'ramen', categorie: 'etranger', nom: 'Ramen Japonais', prix: 4200, description: 'Nouilles dans un bouillon parfumé avec porc, œuf et algues.', image: 'res/leger/plats-japonais.webp', tags: [] },
+  { id: 'ramen', categorie: 'etranger', nom: 'Ramen Japonais', prix: 4200, description: 'Nouilles dans un bouillon parfumé avec porc, œuf et algues.', image: 'res/leger/plats-japonais.webp', cadrage: '75%', tags: [] },
   { id: 'tempura', categorie: 'etranger', nom: 'Tempura Japonais', prix: 3800, description: 'Beignets légers de crevettes et légumes croustillants.', image: 'res/leger/tempura.webp', tags: [] },
 
   // les douceurs
-  { id: 'gateau-chocolat', categorie: 'douceurs', nom: 'Gâteau au Chocolat', prix: 2000, description: 'Moelleux au chocolat fondant.', image: 'res/leger/gateauchocolat.webp', tags: ['duJour', 'vegetarien'] },
+  { id: 'gateau-chocolat', categorie: 'douceurs', nom: 'Gâteau au Chocolat', prix: 2000, description: 'Moelleux au chocolat fondant.', image: 'res/leger/gateauchocolat.webp', cadrage: '55%', tags: ['duJour', 'vegetarien'] },
   { id: 'crepes', categorie: 'douceurs', nom: 'Crêpes Sucrées', prix: 1800, description: 'Crêpes garnies de chocolat et banane.', image: 'res/leger/crepe.webp', tags: ['duJour', 'vegetarien'] },
-  { id: 'beignets', categorie: 'douceurs', nom: 'Beignets Ivoiriens', prix: 1000, description: 'Petits beignets sucrés croustillants.', image: 'res/leger/beignet.webp', tags: ['duJour', 'vegetarien'] },
+  { id: 'beignets', categorie: 'douceurs', nom: 'Beignets Ivoiriens', prix: 1000, description: 'Petits beignets sucrés croustillants.', image: 'res/leger/beignet.webp', cadrage: '82%', tags: ['duJour', 'vegetarien'] },
   { id: 'gbofloto', categorie: 'douceurs', nom: 'Gbofloto', prix: 1200, description: 'Boulettes sucrées ivoiriennes, dorées et moelleuses.', image: 'res/leger/gbofloto.webp', tags: ['vegetarien'] },
   { id: 'attieke-sucre', categorie: 'douceurs', nom: 'Attiéké Sucré', prix: 1500, description: 'Semoule de manioc sucrée, servie en dessert.', image: 'res/leger/attieke-sucre.webp', tags: ['vegetarien'] },
   { id: 'banane-caramel', categorie: 'douceurs', nom: 'Banane Caramélisée', prix: 1800, description: 'Bananes plantains grillées au caramel.', image: 'res/leger/banane-caramel.webp', tags: ['vegetarien'] },
@@ -118,7 +124,7 @@ const PLATS = [
   { id: 'strudel', categorie: 'douceurs', nom: 'Strudel Autrichien', prix: 3800, description: 'Pâtisserie feuilletée aux pommes.', image: 'res/leger/strudel.webp', tags: ['vegetarien'] },
 
   // les boissons
-  { id: 'bissap', categorie: 'boissons', nom: 'Jus de Bissap', prix: 1500, description: 'Jus naturel d\'hibiscus, servi frais.', image: 'res/leger/jusbissap.webp', tags: ['duJour', 'vegetarien'] },
+  { id: 'bissap', categorie: 'boissons', nom: 'Jus de Bissap', prix: 1500, description: 'Jus naturel d\'hibiscus, servi frais.', image: 'res/leger/jusbissap.webp', cadrage: '46%', tags: ['duJour', 'vegetarien'] },
   { id: 'gingembre', categorie: 'boissons', nom: 'Jus de Gingembre', prix: 1500, description: 'Boisson piquante et rafraîchissante.', image: 'res/leger/gingembre.webp', tags: ['vegetarien', 'epice'] },
   { id: 'tamarin', categorie: 'boissons', nom: 'Jus de Tamarin', prix: 1500, description: 'Saveur acidulée et sucrée, typique d\'Afrique.', image: 'res/leger/tamarin.webp', tags: ['vegetarien'] },
   { id: 'eau-coco', categorie: 'boissons', nom: 'Eau de Coco', prix: 2000, description: 'Naturelle et désaltérante.', image: 'res/leger/eau-coco.webp', tags: ['vegetarien'] },
@@ -128,12 +134,12 @@ const PLATS = [
   { id: 'jus-cola', categorie: 'boissons', nom: 'Jus de Cola', prix: 2000, description: 'Boisson locale énergisante.', image: 'res/leger/jus-cola.webp', tags: ['vegetarien'] },
   { id: 'papaye', categorie: 'boissons', nom: 'Jus de Papaye', prix: 1800, description: 'Saveur douce et tropicale.', image: 'res/leger/papaye.webp', tags: ['vegetarien'] },
   { id: 'citronnade', categorie: 'boissons', nom: 'Citronnade', prix: 1500, description: 'Boisson fraîche au citron.', image: 'res/leger/citronnade.webp', tags: ['vegetarien'] },
-  { id: 'coca', categorie: 'boissons', nom: 'Coca-Cola', prix: 1000, description: 'Canette fraîche 33 cl.', image: 'res/leger/cocacola.webp', tags: ['duJour', 'vegetarien'] },
+  { id: 'coca', categorie: 'boissons', nom: 'Coca-Cola', prix: 1000, description: 'Bien frais, 33 cl.', image: 'res/leger/cocacola.webp', cadrage: '78%', tags: ['duJour', 'vegetarien'] },
   { id: 'fanta', categorie: 'boissons', nom: 'Fanta Orange', prix: 1000, description: 'Soda pétillant à l\'orange.', image: 'res/leger/fanta.webp', tags: ['vegetarien'] },
   { id: 'sprite', categorie: 'boissons', nom: 'Sprite', prix: 1000, description: 'Soda citron-lime rafraîchissant.', image: 'res/leger/sprite.webp', tags: ['vegetarien'] },
-  { id: 'heineken', categorie: 'boissons', nom: 'Heineken', prix: 2500, description: 'Bière blonde importée, servie glacée.', image: 'res/leger/heineken.webp', tags: ['duJour', 'alcool'] },
+  { id: 'heineken', categorie: 'boissons', nom: 'Heineken', prix: 2500, description: 'Bière blonde importée, servie glacée.', image: 'res/leger/heineken.webp', cadrage: '85%', tags: ['duJour', 'alcool'] },
   { id: 'guinness', categorie: 'boissons', nom: 'Guinness', prix: 2800, description: 'Bière noire irlandaise.', image: 'res/leger/guinness.webp', tags: ['alcool'] },
-  { id: 'redbull', categorie: 'boissons', nom: 'Red Bull', prix: 2000, description: 'Boisson énergisante.', image: 'res/leger/redbull.webp', tags: ['vegetarien'] },
+  { id: 'redbull', categorie: 'boissons', nom: 'Boisson Énergisante', prix: 2000, description: 'Un coup de fouet bien frais.', image: 'res/leger/redbull.webp', tags: ['vegetarien'] },
   { id: 'sake', categorie: 'boissons', nom: 'Saké Japonais', prix: 3500, description: 'Alcool de riz traditionnel du Japon.', image: 'res/leger/sake.webp', tags: ['alcool'] },
   { id: 'vin', categorie: 'boissons', nom: 'Vin Français', prix: 5000, description: 'Vin rouge de Bordeaux.', image: 'res/leger/vin.webp', tags: ['alcool'] },
   { id: 'champagne', categorie: 'boissons', nom: 'Champagne', prix: 8000, description: 'Vin pétillant de prestige.', image: 'res/leger/champagne.webp', tags: ['alcool'] }

@@ -21,12 +21,14 @@
          <h1>Tous nos menus</h1>
          <p>Résultats pour « ${echapper(etat.texte)} » dans les ${CATEGORIES.length} menus.</p>
        </div>`
-    : `<img src="${cheminImage(categorie.image)}" alt="" class="banniere-image">
-       <div class="banniere-voile" style="--couleur-categorie:${categorie.couleur}"></div>
+    : `<div class="banniere-fond" style="--couleur-categorie:${categorie.couleur}"></div>
        <div class="conteneur banniere-contenu">
          <p class="banniere-sur"><i class="${categorie.icone}" aria-hidden="true"></i> ${base.length} choix</p>
          <h1>${categorie.nom}</h1>
          <p>${categorie.accroche}.</p>
+         <div class="banniere-assiettes" aria-hidden="true">
+           ${categorie.assiettes.map(id => { const p = trouverPlat(id); return `<span><img src="${cheminImage(p.image)}" alt="" ${p.cadrage ? `style="object-position:50% ${p.cadrage}"` : ''}></span>`; }).join('')}
+         </div>
        </div>`;
   if (toutLeMenu) document.getElementById('banniereMenu').classList.add('banniere-recherche');
 

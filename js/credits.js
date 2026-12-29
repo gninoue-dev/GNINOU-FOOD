@@ -81,9 +81,10 @@ const CREDITS_PHOTOS = [
   },
   {
     "id": "banane-caramel",
-    "auteur": "Globalgab",
+    "auteur": "daSupremo",
     "licence": "CC BY-SA 4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:African_Fried_Rice_with_Fried_Plantain_and_Beef.jpg"
+    "source": "https://commons.wikimedia.org/wiki/File:Fried_plantain_with_vegetable_salad_and_chicken.jpg",
+    "precision": "Photo d'illustration, recadrée sur les bananes plantains"
   },
   {
     "id": "coco-grille",

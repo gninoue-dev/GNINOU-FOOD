@@ -131,7 +131,7 @@ const PLATS = [
   { id: 'jus-mangue', categorie: 'boissons', nom: 'Jus de Mangue', prix: 1800, description: 'Pur jus de mangue ivoirienne.', image: 'res/leger/jus-mangue.webp', tags: ['vegetarien'] },
   { id: 'jus-ananas', categorie: 'boissons', nom: 'Jus d\'Ananas', prix: 1800, description: 'Jus tropical sucré et parfumé.', image: 'res/leger/jus-ananas.webp', tags: ['vegetarien'] },
   { id: 'baobab', categorie: 'boissons', nom: 'Jus de Baobab', prix: 2000, description: 'Boisson traditionnelle riche en vitamines.', image: 'res/leger/baobab.webp', tags: ['vegetarien'] },
-  { id: 'jus-cola', categorie: 'boissons', nom: 'Jus de Cola', prix: 2000, description: 'Boisson locale énergisante.', image: 'res/leger/jus-cola.webp', tags: ['vegetarien'] },
+  { id: 'jus-cola', categorie: 'boissons', nom: 'Jus de Cola', prix: 2000, description: 'Boisson locale énergisante.', image: 'res/leger/boisson.webp', cadrage: '32%', tags: ['vegetarien'] },
   { id: 'papaye', categorie: 'boissons', nom: 'Jus de Papaye', prix: 1800, description: 'Saveur douce et tropicale.', image: 'res/leger/papaye.webp', tags: ['vegetarien'] },
   { id: 'citronnade', categorie: 'boissons', nom: 'Citronnade', prix: 1500, description: 'Boisson fraîche au citron.', image: 'res/leger/citronnade.webp', tags: ['vegetarien'] },
   { id: 'coca', categorie: 'boissons', nom: 'Coca-Cola', prix: 1000, description: 'Bien frais, 33 cl.', image: 'res/leger/cocacola.webp', cadrage: '78%', tags: ['duJour', 'vegetarien'] },

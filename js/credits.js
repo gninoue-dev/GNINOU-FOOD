@@ -96,7 +96,8 @@ const CREDITS_PHOTOS = [
     "id": "akassa",
     "auteur": "Ciaro pictures",
     "licence": "CC BY-SA 4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Plat_d%27akassa.jpg"
+    "source": "https://commons.wikimedia.org/wiki/File:Plat_d%27akassa.jpg",
+    "precision": "Photo recadrée sur l'akassa"
   },
   {
     "id": "galette-manioc",
@@ -211,12 +212,6 @@ const CREDITS_PHOTOS = [
     "auteur": "T.K. Naliaka",
     "licence": "CC BY-SA 4.0",
     "source": "https://commons.wikimedia.org/wiki/File:Baobab_juice_-_color.jpg"
-  },
-  {
-    "id": "jus-cola",
-    "auteur": "Ighophua",
-    "licence": "CC BY-SA 4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Kola_Nut_in_Niger_Delta.jpg"
   },
   {
     "id": "papaye",
